@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probador virtual · Vestido Sexty · Studio Golda</title>
+<meta name="claude:search" content="Probador virtual de un vestido: un maniquí con tono de piel sobre un pedestal, en un estudio gris, cambia sus proporciones según el busto, la cintura, la cadera y la altura que carga la clienta, con el vestido fruncido encima. Muestra el talle recomendado, el largo y cómo calza en cada zona, de frente, perfil y espalda, con un panel de vidrio para elegir color y talle. También: probador 3D, maniquí virtual, size finder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Estudio gris con pedestal, como la referencia. Texto oscuro, panel de vidrio. */
+:root{color-scheme:light;--ink:#1d1c1c;--soft:#5d5a58;--line:rgba(0,0,0,.12);--glass:rgba(255,255,255,.42);--ok:#5f9c74;--tight:#c8614a;--loose:#5d7fb8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 40% 30%,#c9c9cc,#9a9a9e 70%,#8a8a8e);min-height:100vh;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1d1c1c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:1200px;margin:0 auto;padding:18px max(14px,3vw) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:start}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.top b{font-weight:500;font-size:19px;letter-spacing:.02em}
+.top span{font-size:13px;color:var(--soft)}
+</style>
+<div class="app">
+<div class="top"><b>Studio Golda</b><span>Probador virtual · prototipo</span></div>
+
+<section aria-label="Maniquí">
+<style>
+.escena{position:relative;aspect-ratio:3/4;max-height:82vh;width:100%;margin:0 auto}
+.escena svg{width:100%;height:100%;display:block;transition:opacity .22s,transform .22s;touch-action:pan-y}
+.escena svg.fade{opacity:0;transform:scale(.985)}
+.vistas{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.vistas button{border:0;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:10px 18px;min-height:44px;font-size:13px;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.5) inset}
+.vistas button[aria-pressed=true]{background:#2b2a2a;color:#fff}
+.calce{position:absolute;right:2%;top:24%;display:grid;gap:8px}
+.calce div{background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:12px;padding:7px 11px;font-size:12px;line-height:1.25;min-width:96px}
+.calce i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.calce small{display:block;color:var(--soft)}
+@media(max-width:520px){.calce{top:auto;bottom:2%;right:0;left:0;grid-auto-flow:column;justify-content:center}.calce div{min-width:0}}
+</style>
+<div class="escena">
+  <svg id="svg" viewBox="0 0 100 133" role="img" aria-label="Maniquí con el vestido"></svg>
+  <div class="calce" id="calce" aria-live="polite"></div>
+</div>
+<div class="vistas" role="group" aria-label="Vista">
+  <button type="button" data-v="frente" aria-pressed="true">Frente</button>
+  <button type="button" data-v="perfil" aria-pressed="false">Perfil</button>
+  <button type="button" data-v="espalda" aria-pressed="false">Espalda</button>
+</div>
+</section>
+
+<section aria-label="Prenda y medidas">
+<style>
+.panel{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;padding:22px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 20px 40px rgba(0,0,0,.12)}
+.prod{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
+.prod svg{width:100%;max-width:200px;height:auto;margin:0 auto;display:block}
+.prendas{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}.prendas button{border:0;border-radius:99px;padding:8px 16px;min-height:40px;background:rgba(255,255,255,.5);font-size:13px;cursor:pointer}.prendas button[aria-pressed=true]{background:#2b2a2a;color:#fff}
+.flecha{width:40px;height:40px;border:0;background:none;font-size:22px;color:var(--soft);cursor:default}
+h1{font-weight:400;font-size:22px;text-align:center;margin:4px 0 14px;letter-spacing:.01em}
+.colores,.talles{display:flex;justify-content:center;gap:12px;margin-bottom:14px}
+.colores button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;padding:3px;background:none;cursor:pointer}
+.colores button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15) inset}
+.colores button[aria-pressed=true]{border-color:#2b2a2a}
+.talles button{position:relative;width:52px;height:48px;border-radius:12px;border:0;background:rgba(255,255,255,.55);font-size:17px;cursor:pointer}
+.talles button[aria-pressed=true]{background:#2b2a2a;color:#fff}
+.talles button.rec::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.med{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.med label{display:block;font-size:12px;color:var(--soft);margin-bottom:4px}
+.med div{position:relative}
+.med input{width:100%;border:0;border-radius:12px;background:rgba(255,255,255,.65);padding:11px 36px 11px 12px;font-size:16px;min-height:46px}
+.med span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--soft);pointer-events:none}
+.cal{display:flex;background:rgba(255,255,255,.45);border-radius:99px;padding:4px;margin:12px 0}
+.cal label{flex:1;text-align:center;padding:9px 6px;border-radius:99px;font-size:13px;cursor:pointer;min-height:40px}
+.cal label:has(input:checked){background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cal input{position:absolute;opacity:0;pointer-events:none}
+.probar{width:100%;border:0;border-radius:99px;background:#2b2a2a;color:#fff;padding:15px;font-size:16px;cursor:pointer;min-height:52px}
+.res{margin-top:16px;font-size:14px}
+.res b{font-weight:500}
+.res p{margin:6px 0}
+.nota{font-size:12px;color:var(--soft);margin:8px 0 0}
+</style>
+<div class="panel">
+  <div class="prendas" id="prendas" role="group" aria-label="Prenda"><button type="button" data-p="sexty" aria-pressed="true">Sexty</button><button type="button" data-p="grey" aria-pressed="false">Grey</button><button type="button" data-p="nudos" aria-pressed="false">Nudos</button><button type="button" data-p="dolmen" aria-pressed="false">Dolmen</button><button type="button" data-p="hada" aria-pressed="false">Hada</button><button type="button" data-p="kyle" aria-pressed="false">Kyle</button><button type="button" data-p="chez" aria-pressed="false">Chez</button><button type="button" data-p="text" aria-pressed="false">Text</button></div>
+  <h1 id="nombre">Vestido Sexty</h1>
+  <div class="colores" id="colores" role="group" aria-label="Color"></div>
+  <div class="talles" id="talles" role="group" aria-label="Talle"></div>
+  <form id="f" autocomplete="off">
+    <div class="med">
+      <div><label for="busto">Busto</label><div><input id="busto" type="number" inputmode="decimal" min="60" max="140" step="0.5" value="84"><span>cm</span></div></div>
+      <div><label for="cintura">Cintura</label><div><input id="cintura" type="number" inputmode="decimal" min="45" max="130" step="0.5" value="64"><span>cm</span></div></div>
+      <div><label for="cadera">Cadera</label><div><input id="cadera" type="number" inputmode="decimal" min="70" max="150" step="0.5" value="93"><span>cm</span></div></div>
+      <div><label for="altura">Altura</label><div><input id="altura" type="number" inputmode="decimal" min="140" max="195" step="1" value="165"><span>cm</span></div></div>
+    </div>
+    <div class="cal"><label><input type="radio" name="cal" id="c-cuerpo" checked>Al cuerpo</label><label><input type="radio" name="cal" id="c-comodo">Más cómodo</label></div>
+    <button class="probar" type="submit">Probar look</button>
+  </form>
+  <div class="res" aria-live="polite"><p id="r1"></p><p id="r2"></p></div>
+  <p class="nota">Medidas de ejemplo: cambialas por las tuyas. Ilustración orientativa hecha con tus medidas y las de la prenda.</p>
+</div>
+</section>
+</div>
+
+<script>
+{
+/* ---------- datos ---------- */
+const G=()=>P.guia||GUIA0;
+const GUIA_L2={S:{busto:[80,85],cintura:[60,65],cadera:[88,91]},M:{busto:[86,91],cintura:[66,71],cadera:[92,100]},L:{busto:[92,98],cintura:[72,76],cadera:[101,106]}};
+const GUIA0={S:{busto:[80,85],cintura:[60,65],cadera:[88,91]},M:{busto:[86,91],cintura:[66,71],cadera:[92,100]},L:{busto:[91,95],cintura:[72,76],cadera:[100,105]}};
+const PRENDAS={
+ sexty:{nombre:"Vestido Sexty",modelo:"sexty",largo:{S:77,M:80,L:83},colores:[
+  {n:"Nude",tela:"#dcb79c",luz:"#ecd0bb",som:"#b48a6d"},
+  {n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"},
+  {n:"Marrón",tela:"#7d4c42",luz:"#a06e62",som:"#4a2923"},
+  {n:"Blanco",tela:"#efede9",luz:"#ffffff",som:"#c4bfb7"}]},
+ grey:{nombre:"Vestido Grey",modelo:"grey",largo:{S:76,M:80,L:84},colores:[
+  {n:"Gris",tela:"#b4b3b1",luz:"#d4d3d1",som:"#82817f"},
+  {n:"Blanco",tela:"#efede9",luz:"#ffffff",som:"#c4bfb7"},
+  {n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"},
+  {n:"Chocolate",tela:"#6b4032",luz:"#8c5c4b",som:"#3e231a"}]},
+ nudos:{nombre:"Vestido Nudos",modelo:"nudos",largo:{S:80,M:84,L:88},colores:[
+  {n:"Blanco",tela:"#efede9",luz:"#ffffff",som:"#bdb8b0"},
+  {n:"Marrón",tela:"#8a5a52",luz:"#ab7a70",som:"#57352f"},
+  {n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"},
+  {n:"Beige y negro",tela:"#cdb49a",luz:"#e2cdb6",som:"#9c8268",cinta:"#1e1c1c",cintaLuz:"#3a3636"},
+  {n:"Nude",tela:"#d8b59c",luz:"#ead0bc",som:"#ad8a70"}]},
+ dolmen:{nombre:"Vestido Dolmen",modelo:"dolmen",largo:{S:76,M:80,L:84},colores:[{n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"}]},
+ hada:{nombre:"Vestido Hada",modelo:"hada",desde:"axila",largo:{S:70,M:74,L:78},colores:[
+  {n:"Nude",tela:"#d6b39a",luz:"#e9cfbb",som:"#a8866d"},{n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"}]},
+ kyle:{nombre:"Vestido Kyle",modelo:"kyle",desde:"axila",guia:GUIA_L2,largo:{S:138,M:142,L:146},colores:[{n:"Negro",tela:"#222020",luz:"#3d3a3a",som:"#0c0b0b"}]},
+ chez:{nombre:"Vestido Chez",modelo:"chez",desde:"axila",guia:GUIA_L2,largo:{S:138,M:142,L:146},colores:[{n:"Negro",tela:"#1d1b1b",luz:"#363232",som:"#080707"}]},
+ text:{nombre:"Vestido Text",modelo:"text",guia:GUIA_L2,largoDib:{S:58,M:60,L:62},colores:[{n:"Negro",tela:"#1d1b1b",luz:"#3a3636",som:"#080707",forro:"#d6b59b"}]}};
+let P=PRENDAS.sexty;
+const TS=["S","M","L"],MED=[["busto","Busto"],["cintura","Cintura"],["cadera","Cadera"]];
+const $=i=>document.getElementById(i);
+let vista="frente",talleVer=null,colorI=0,medidas=null;
+
+/* ---------- talle ---------- */
+function talleDe(k,v){
+  if(v<G().S[k][0])return{i:0,fuera:"abajo"};
+  if(v>G().L[k][1])return{i:2,fuera:"arriba"};
+  const d=TS.map((t,i)=>i).filter(i=>v>=G()[TS[i]][k][0]&&v<=G()[TS[i]][k][1]);
+  if(d.length)return{i:d[0]};
+  for(let i=0;i<2;i++)if(v>G()[TS[i]][k][1]&&v<G()[TS[i+1]][k][0])return{i};
+  return{i:2};
+}
+function recomendar(m,comodo){
+  const r=MED.map(([k])=>talleDe(k,m[k]));
+  const max=Math.max(...r.map(x=>x.i)),arriba=r.some(x=>x.fuera==="arriba"),abajo=r.every(x=>x.fuera==="abajo");
+  const fin=comodo&&!arriba&&!abajo?Math.min(max+1,2):max;
+  let txt;
+  if(arriba)txt="Alguna medida supera el talle L. Te mostramos el L; escribinos y vemos juntas.";
+  else if(abajo)txt="Tus medidas están por debajo del S, el más chico.";
+  else if(comodo&&fin===max)txt="Sos talle "+TS[max]+", que ya es el más grande.";
+  else if(comodo)txt="Por tus medidas sos "+TS[max]+". Para más comodidad, un talle más.";
+  else txt=new Set(r.map(x=>x.i)).size>1?"Manda la medida que pide el talle más grande.":"Tus tres medidas entran en este talle.";
+  return{i:fin,txt};
+}
+function calce(k,v,t){
+  const[a,b]=G()[t][k];
+  if(v>b+0.01)return{c:"Ajustado",col:"var(--tight)",d:"+"+(Math.round((v-b)*10)/10)+" cm"};
+  if(v<a-0.01)return{c:"Holgado",col:"var(--loose)",d:"sobran "+(Math.round((a-v)*10)/10)+" cm"};
+  return{c:"Justo",col:"var(--ok)",d:"dentro del talle"};
+}
+
+/* ---------- geometría (cm). Piso del pedestal en y=118 ---------- */
+const CX=50,PISO=118;
+function cuerpo(m){
+  const H=m.altura*0.62,top=PISO-H,y=f=>top+f*H,e=0.62; /* escala 0,62 para que entre en la escena */
+  return{H,top,e,y,bW:m.busto*0.35*e,wW:m.cintura*0.33*e,hW:m.cadera*0.35*e,bD:m.busto*0.27*e,wD:m.cintura*0.235*e,hD:m.cadera*0.27*e,hom:(0.205*m.altura+m.busto*0.035)*e,
+    Y:{cab:y(0.068),cuello:y(0.15),hombro:y(0.183),axila:y(0.225),busto:y(0.272),bajo:y(0.31),cintura:y(0.385),cadera:y(0.49),ingle:y(0.525),muslo:y(0.58),rodilla:y(0.715),pant:y(0.82),tobillo:y(0.955),piso:PISO}};
+}
+function suave(p,cerrar){
+  const n=p.length,g=i=>cerrar?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))],f=v=>v.toFixed(2);
+  let d="M"+f(p[0][0])+" "+f(p[0][1]);
+  for(let i=0;i<(cerrar?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);
+    d+="C"+f(b[0]+(c[0]-a[0])/6)+" "+f(b[1]+(c[1]-a[1])/6)+" "+f(c[0]-(e[0]-b[0])/6)+" "+f(c[1]-(e[1]-b[1])/6)+" "+f(c[0])+" "+f(c[1]);}
+  return d+(cerrar?"Z":"");
+}
+const esp=(pts)=>pts.map(([x,y])=>[CX+x,y]).concat(pts.slice().reverse().map(([x,y])=>[CX-x,y]));
+function torsoFrente(c){
+  /* contorno derecho de arriba abajo (exterior) y después el interior de la pierna de abajo arriba */
+  const Y=c.Y,k=.5,H=c.H,y=f=>c.top+f*H,hs=c.hom*k;
+  return[[1.85,Y.cuello-1.6],[2,Y.cuello+.5],[2.5,Y.cuello+1.5],[hs*.62,Y.hombro-.15],[hs*.9,Y.hombro+.45],[hs,Y.hombro+2],[c.bW*k*.97,Y.axila],[c.bW*k,Y.busto],[(c.bW+c.wW)/2*k,Y.bajo],[c.wW*k,Y.cintura],[c.hW*k*.93,Y.cintura+(Y.cadera-Y.cintura)*.55],[c.hW*k,Y.cadera],[c.hW*k*.97,Y.ingle],[c.hW*k*.88,Y.muslo],[c.hW*k*.72,y(.665)],[.056*H+.4,Y.rodilla-.8],[.052*H+.4,Y.rodilla+1.6],[.06*H+.4,y(.785)],[.046*H+.3,y(.885)],[.03*H+.3,Y.tobillo],[.036*H+.3,PISO-1.1],[.03*H+.1,PISO-.25],
+    [.55,PISO-.25],[.75,PISO-1.2],[1.05,Y.tobillo],[.95,y(.88)],[.45,y(.79)],[.75,Y.rodilla+1.6],[.35,Y.rodilla-.6],[.25,y(.63)],[.2,Y.muslo],[0,Y.ingle+.9]];
+}
+function brazo(c,s){
+  const Y=c.Y,H=c.H,w=.026*H,sep=Math.max(c.hW,c.bW)*.5+.25,mun=Y.cadera+.065*H,codo=Y.cintura-.5;
+  return suave([[CX+s*c.hom*.34,Y.hombro+.9],[CX+s*(c.hom*.46),Y.hombro+.55],[CX+s*(c.hom*.5+.2),Y.hombro+1.8],[CX+s*(sep+w*.95),Y.axila+3.5],[CX+s*(sep+w*.72),codo],[CX+s*(sep+w*.85+.45),codo+(mun-codo)*.38],[CX+s*(sep+w*.52+.9),mun],
+    [CX+s*(sep+.75),mun],[CX+s*(sep+.25),codo+(mun-codo)*.45],[CX+s*(sep+.05),codo],[CX+s*(sep+.1),Y.axila+3],[CX+s*(c.bW*.5+.15),Y.axila+1.2]],true);
+}
+function perfil(c){
+  const Y=c.Y,H=c.H,y=f=>c.top+f*H;
+  const fr=[[1.4,Y.cuello-1.6],[1.6,Y.cuello+.6],[c.bD*.22,Y.hombro+1],[c.bD*.42,Y.axila],[c.bD*.62,Y.busto],[c.bD*.4,Y.bajo],[c.wD*.46,Y.cintura],[c.hD*.42,Y.cadera-1.2],[c.hD*.38,Y.ingle],[c.hD*.34,Y.muslo],[.045*H,y(.665)],[.034*H,Y.rodilla],[.028*H,y(.79)],[.021*H,y(.9)],[.017*H,Y.tobillo],[.04*H,PISO-1],[.078*H,PISO-.25]];
+  const es=[[-.022*H,PISO-.25],[-.026*H,PISO-1.4],[-.02*H,Y.tobillo],[-.03*H,y(.88)],[-.046*H,y(.785)],[-.03*H,Y.rodilla+.6],[-.038*H,y(.66)],[-c.hD*.34,Y.muslo],[-c.hD*.55,Y.ingle-.6],[-c.hD*.6,Y.cadera],[-c.wD*.5,Y.cintura],[-c.bD*.42,Y.bajo],[-c.bD*.4,Y.axila],[-c.bD*.3,Y.hombro+1.2],[-1.8,Y.cuello+.6],[-1.9,Y.cuello-1.6]];
+  return fr.concat(es).map(([x,y])=>[CX+x,y]);
+}
+function perfilLados(c){const p=perfil(c),n=17;return{fr:p.slice(0,n).map(([x,y])=>[x-CX,y]),es:p.slice(n).reverse().map(([x,y])=>[x-CX,y])}}
+/* ancho del cuerpo a una altura y, interpolando el contorno (puntos ordenados de arriba abajo) */
+function anchoEn(pts,y){
+  for(let i=0;i<pts.length-1;i++){const[a,ya]=pts[i],[b,yb]=pts[i+1];if(y>=ya&&y<=yb){const t=(y-ya)/(yb-ya||1);return a+(b-a)*t}}
+  return y<pts[0][1]?pts[0][0]:pts[pts.length-1][0];
+}
+/* chica ilustrada: pelo largo suelto, cara con rasgos suaves */
+function cabeza(c){
+  const Y=c.Y,H=c.H,rx=.045*H,ry=.06*H,cy=Y.cab,fin=Y.busto+1.5;
+  const r={atras:"",cara:"",frente:""};
+  if(vista==="perfil"){
+    const cx=CX+.4;
+    r.atras=`<ellipse cx="${cx-rx*.62}" cy="${cy-ry*.82}" rx="${rx*.5}" ry="${rx*.44}" fill="url(#pelo)"/><path d="M${cx-rx*.95} ${cy-ry*.85} q${rx*.35} -${rx*.3} ${rx*.75} -${rx*.05}" stroke="#8a5d48" stroke-opacity=".5" stroke-width=".2" fill="none"/>`;
+    r.cara=`<path d="M${cx-rx*.85} ${cy-ry*.55} Q${cx-rx*.6} ${cy-ry*1.02} ${cx+rx*.3} ${cy-ry} Q${cx+rx*.9} ${cy-ry*.75} ${cx+rx*.95} ${cy-ry*.15} L${cx+rx*1.12} ${cy+ry*.18} Q${cx+rx*1.15} ${cy+ry*.28} ${cx+rx*.98} ${cy+ry*.3} L${cx+rx*1.02} ${cy+ry*.48} Q${cx+rx*1.05} ${cy+ry*.56} ${cx+rx*.95} ${cy+ry*.6} Q${cx+rx*1} ${cy+ry*.7} ${cx+rx*.88} ${cy+ry*.82} Q${cx+rx*.55} ${cy+ry*1.02} ${cx+rx*.15} ${cy+ry*.95} L${cx-rx*.1} ${cy+ry*1.3} L${cx-rx*.75} ${cy+ry*1.1} Q${cx-rx*.95} ${cy+ry*.2} ${cx-rx*.85} ${cy-ry*.55}Z" fill="url(#piel)"/>`+
+      `<path d="M${cx+rx*.45} ${cy-ry*.08} q${rx*.18} -${ry*.06} ${rx*.32} ${0}" stroke="#2a1a14" stroke-width=".28" fill="none" stroke-linecap="round"/><path d="M${cx+rx*.42} ${cy-ry*.28} q${rx*.25} -${ry*.1} ${rx*.45} ${ry*.02}" stroke="#3b261c" stroke-width=".3" fill="none" stroke-linecap="round"/>`+
+      `<path d="M${cx+rx*.95} ${cy+ry*.5} q-${rx*.08} ${ry*.06} -${rx*.16} ${ry*.02}" stroke="#a24f48" stroke-width=".45" stroke-linecap="round"/><ellipse cx="${cx+rx*.4}" cy="${cy+ry*.35}" rx="${rx*.28}" ry="${ry*.14}" fill="#e0867a" opacity=".22"/>`;
+    r.frente=`<ellipse cx="${cx-rx*.12}" cy="${cy+ry*.15}" rx="${rx*.17}" ry="${ry*.24}" fill="#c98b69"/><path d="M${cx+rx*.72} ${cy-ry*.7} Q${cx+rx*.45} ${cy-ry*1.12} ${cx-rx*.3} ${cy-ry*1.06} Q${cx-rx*1.05} ${cy-ry*.85} ${cx-rx*1.02} ${cy+ry*.05} Q${cx-rx*1} ${cy+ry*.55} ${cx-rx*.78} ${cy+ry*.78} Q${cx-rx*.55} ${cy+ry*.5} ${cx-rx*.36} ${cy-ry*.08} Q${cx-rx*.25} ${cy-ry*.48} ${cx+rx*.12} ${cy-ry*.62} Q${cx+rx*.44} ${cy-ry*.7} ${cx+rx*.72} ${cy-ry*.7}Z" fill="url(#pelo)"/>`+[.1,.35,.6].map(f=>`<path d="M${cx+rx*(.6-f*.4)} ${cy-ry*(.8-f*.1)} Q${cx-rx*.3} ${cy-ry*(1-f*.4)} ${cx-rx*(.55+f*.2)} ${cy-ry*.7}" stroke="#8a5d48" stroke-opacity=".45" stroke-width=".18" fill="none"/>`).join("");
+    return r;
+  }
+  const cx=CX;
+  const atras=`<path d="M${cx-rx*1.18} ${cy-ry*.2} Q${cx-rx*1.35} ${cy-ry*1.2} ${cx} ${cy-ry*1.12} Q${cx+rx*1.35} ${cy-ry*1.2} ${cx+rx*1.18} ${cy-ry*.2} Q${cx+rx*1.45} ${Y.hombro} ${cx+rx*1.6} ${fin} Q${cx} ${fin+2.2} ${cx-rx*1.6} ${fin} Q${cx-rx*1.45} ${Y.hombro} ${cx-rx*1.18} ${cy-ry*.2}Z" fill="url(#pelo)"/>`;
+  if(vista==="espalda"){
+    r.cara=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#piel)"/>`;
+    r.frente=`<path d="M${cx-rx*1.02} ${cy+ry*.1} Q${cx-rx*1.1} ${cy-ry*1.1} ${cx} ${cy-ry*1.08} Q${cx+rx*1.1} ${cy-ry*1.1} ${cx+rx*1.02} ${cy+ry*.1} Q${cx+rx*.9} ${cy+ry*.72} ${cx} ${cy+ry*.8} Q${cx-rx*.9} ${cy+ry*.72} ${cx-rx*1.02} ${cy+ry*.1}Z" fill="url(#pelo)"/><ellipse cx="${cx}" cy="${cy-ry*.98}" rx="${rx*.55}" ry="${rx*.46}" fill="url(#pelo)"/>`+[-.6,-.25,.15,.5].map(f=>`<path d="M${cx+f*rx*1.3} ${cy+ry*.6} Q${cx+f*rx*.8} ${cy-ry*.2} ${cx+f*rx*.25} ${cy-ry*.9}" stroke="#8a5d48" stroke-opacity=".45" stroke-width=".2" fill="none"/>`).join("");
+    return r;
+  }
+  if(false){r.frente=atras+[-.6,-.25,.15,.5].map(f=>`<path d="M${cx+f*rx} ${cy-ry*.9} Q${cx+f*rx*1.4} ${Y.hombro} ${cx+f*rx*1.9} ${fin}" stroke="#7a5240" stroke-opacity=".35" stroke-width=".25" fill="none"/>`).join("");
+    return r;
+  }
+  r.atras=`<ellipse cx="${cx}" cy="${cy-ry*1.05}" rx="${rx*.55}" ry="${rx*.44}" fill="url(#pelo)"/><path d="M${cx-rx*.35} ${cy-ry*1.12} q${rx*.35} -${rx*.3} ${rx*.7} 0" stroke="#8a5d48" stroke-opacity=".5" stroke-width=".2" fill="none"/>`;
+  r.cara=`<path d="M${cx} ${cy-ry} Q${cx+rx*1.02} ${cy-ry} ${cx+rx} ${cy-ry*.05} Q${cx+rx*.95} ${cy+ry*.55} ${cx+rx*.42} ${cy+ry*.9} Q${cx} ${cy+ry*1.05} ${cx-rx*.42} ${cy+ry*.9} Q${cx-rx*.95} ${cy+ry*.55} ${cx-rx} ${cy-ry*.05} Q${cx-rx*1.02} ${cy-ry} ${cx} ${cy-ry}Z" fill="url(#piel)"/>`+
+    [-1,1].map(s=>{const ex=cx+s*rx*.4,ey=cy+ry*.02,w=rx*.25;return`<path d="M${ex-w} ${ey} Q${ex} ${ey-ry*.12} ${ex+w} ${ey} Q${ex} ${ey+ry*.07} ${ex-w} ${ey}Z" fill="#fbf4ee"/><circle cx="${ex+s*w*.05}" cy="${ey-ry*.01}" r="${w*.42}" fill="#4a2e22"/><circle cx="${ex+s*w*.05}" cy="${ey-ry*.01}" r="${w*.18}" fill="#120a07"/><circle cx="${ex+w*.12}" cy="${ey-ry*.04}" r="${w*.09}" fill="#fff"/><path d="M${ex-w*1.05} ${ey+.05} Q${ex} ${ey-ry*.14} ${ex+w*1.12} ${ey-.1}" stroke="#1a100c" stroke-width=".34" fill="none" stroke-linecap="round"/><path d="M${ex-w*1.05} ${ey-ry*.22} Q${ex-w*.1} ${ey-ry*.33} ${ex+w*1.05} ${ey-ry*.24}" stroke="#3b261c" stroke-width=".38" fill="none" stroke-linecap="round"/><ellipse cx="${cx+s*rx*.55}" cy="${cy+ry*.4}" rx="${rx*.22}" ry="${ry*.1}" fill="#e0867a" opacity=".25"/>`}).join("")+
+    `<path d="M${cx+rx*.04} ${cy+ry*.2} Q${cx+rx*.1} ${cy+ry*.34} ${cx+rx*.05} ${cy+ry*.4} Q${cx} ${cy+ry*.43} ${cx-rx*.08} ${cy+ry*.4}" stroke="#a96a4d" stroke-width=".2" fill="none" stroke-linecap="round" opacity=".8"/>`+
+    `<path d="M${cx-rx*.3} ${cy+ry*.6} Q${cx-rx*.12} ${cy+ry*.53} ${cx} ${cy+ry*.57} Q${cx+rx*.12} ${cy+ry*.53} ${cx+rx*.3} ${cy+ry*.6} Q${cx} ${cy+ry*.66} ${cx-rx*.3} ${cy+ry*.6}Z" fill="#b5605a"/><path d="M${cx-rx*.28} ${cy+ry*.6} Q${cx} ${cy+ry*.76} ${cx+rx*.28} ${cy+ry*.6} Q${cx} ${cy+ry*.65} ${cx-rx*.28} ${cy+ry*.6}Z" fill="#c4716a"/>`;
+  /* mechones delanteros: raya al medio, enmarcan la cara y caen sobre los hombros */
+  r.frente=`<path d="M${cx-rx*.99} ${cy-ry*.05} Q${cx-rx*1.08} ${cy-ry*1.08} ${cx} ${cy-ry*1.1} Q${cx+rx*1.08} ${cy-ry*1.08} ${cx+rx*.99} ${cy-ry*.05} Q${cx+rx*.9} ${cy-ry*.55} ${cx+rx*.35} ${cy-ry*.74} Q${cx+rx*.08} ${cy-ry*.8} ${cx} ${cy-ry*.92} Q${cx-rx*.08} ${cy-ry*.8} ${cx-rx*.35} ${cy-ry*.74} Q${cx-rx*.9} ${cy-ry*.55} ${cx-rx*.99} ${cy-ry*.05}Z" fill="url(#pelo)"/>`+[-1,1].map(s=>`<path d="M${cx+s*rx*.1} ${cy-ry*.85} Q${cx+s*rx*.6} ${cy-ry*.98} ${cx+s*rx*.55} ${cy-ry*1.08}" stroke="#8a5d48" stroke-opacity=".5" stroke-width=".18" fill="none"/><path d="M${cx+s*rx*.95} ${cy-ry*.15} q${s*rx*.12} ${ry*.35} ${s*rx*.02} ${ry*.6}" stroke="#3a241a" stroke-width=".16" fill="none"/>`).join("");
+  return r;
+}
+function manos(c){
+  if(vista==="perfil"){const Y=c.Y,H=c.H,w=.021*H,x=CX+w*.2,y=Y.cadera+.07*H;return`<path d="M${x-w*.8} ${y-.6} Q${x+w*1.1} ${y} ${x+w*.4} ${y+.05*H} Q${x-w*.4} ${y+.055*H} ${x-w*.9} ${y+.02*H}Z" fill="url(#piel)"/>`}
+  const Y=c.Y,H=c.H,w=.026*H,sep=Math.max(c.hW,c.bW)*.5+.25;
+  return[-1,1].map(s=>{const x=CX+s*(sep+w*.45+.75),y=Y.cadera+.063*H;return`<path d="M${x-w*.36} ${y-.3} Q${x-w*.55} ${y+.022*H} ${x-w*.3} ${y+.045*H} Q${x-w*.05} ${y+.062*H} ${x+w*.15} ${y+.056*H} Q${x+w*.42} ${y+.03*H} ${x+w*.38} ${y-.3}Z" fill="url(#piel)"/><path d="M${x-w*.1} ${y+.028*H} L${x-w*.14} ${y+.05*H} M${x+w*.12} ${y+.028*H} L${x+w*.1} ${y+.048*H}" stroke="#a5684a" stroke-width=".12" opacity=".55"/>`}).join("");
+}
+/* ---------- modelos de la tanda 1 ---------- */
+const fx=n=>n.toFixed(2);
+const rangoY=(a,b,d)=>{const r=[];for(let y=a;y<b;y+=(d||1.5))r.push(y);r.push(b);return r};
+function anchoFr(c,facil){const ext=torsoFrente(c).slice(0,22);return y=>anchoEn(ext,y)+facil(y)}
+/* fruncido horizontal recortado luego por la forma */
+function fruncido(y0,y1,col,paso,ext){let s="",i=0;for(let y=y0;y<y1;y+=paso||1.2,i++){const cv=.9+Math.sin(i*1.7)*.35,d1=Math.sin(i*2.3)*.4,d2=Math.cos(i*1.3)*.4,e=ext||17;
+  s+=`<path d="M${CX-e} ${fx(y-1.3+d1)} Q${CX} ${fx(y+cv+d2)} ${CX+e} ${fx(y-1.3+d2)}" stroke="${col.som}" stroke-opacity=".32" stroke-width=".34" fill="none"/><path d="M${CX-e} ${fx(y-.85+d1)} Q${CX} ${fx(y+cv+d2+.45)} ${CX+e} ${fx(y-.85+d2)}" stroke="${col.luz}" stroke-opacity=".26" stroke-width=".2" fill="none"/>`}return s}
+/* contorno de perfil entre dos alturas */
+function formaPerfil(c,facil,yF,yE,y1,ajFr,ajEs){const L=perfilLados(c);
+  const F=rangoY(yF,y1).map(y=>[CX+anchoEn(L.fr,y)+facil(y)+(ajFr?ajFr(y):0),y]);
+  const E=rangoY(yE,y1).reverse().map(y=>[CX+anchoEn(L.es,y)-facil(y)-(ajEs?ajEs(y):0),y]);
+  return{F,E,d:suave(F,false)+" L"+fx(E[0][0])+" "+fx(E[0][1])+suave(E,false).replace(/^M[^C]*/,"")+" Q"+fx(CX)+" "+fx(Math.min(yF,yE)-1)+" "+fx(F[0][0])+" "+fx(F[0][1])+"Z"}}
+/* brazo de perfil (el mismo que dibuja el cuerpo) */
+function brazoPerfil(c){const Y=c.Y,H=c.H,w=.021*H;return suave([[CX-.4,Y.hombro+.4],[CX+w*.9,Y.hombro+2],[CX+w*.7,Y.cintura-1.2],[CX+w*.9,Y.cadera],[CX+w*.6,Y.cadera+.065*H],[CX-w*.2,Y.cadera+.07*H],[CX-w*.3,Y.cadera],[CX-w*.7,Y.cintura-1.2],[CX-w*1.1,Y.hombro+2]],true)}
+const MODELOS={
+/* Dolmen: cuello redondo, manga larga con puño de encaje, fruncido al cuerpo y ruedo de encaje */
+dolmen(c,m,t,v,o){
+  const {Y,H,col,ruedo,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,mun=Y.cadera+.065*H,fin=ruedo-2.4;
+  let forma,mangas="",sobre="",anchoEnY;
+  const puno=d=>`<clipPath id="cpu"><rect x="0" y="${fx(mun-4.5)}" width="100" height="8"/></clipPath><path d="${d}" fill="url(#encaje)" clip-path="url(#cpu)"/>`;
+  if(v==="perfil"){
+    const fp=formaPerfil(c,facil,Y.cuello+.8,Y.cuello+.8,fin);forma=fp.d;
+    const L=perfilLados(c);anchoEnY=y=>[CX+anchoEn(L.es,y)-facil(y),CX+anchoEn(L.fr,y)+facil(y)];
+    const br=brazoPerfil(c);
+    sobre=`<clipPath id="cmg"><rect x="0" y="0" width="100" height="${fx(mun-4.5)}"/></clipPath><path d="${br}" fill="url(#tela)" stroke="${col.som}" stroke-width=".15" clip-path="url(#cmg)"/>`+puno(br);
+  }else{
+    const der=[[2.3,Y.cuello+.9],[2.9,Y.cuello+1.9],[hs*.62,Y.hombro-.05],[hs*.9,Y.hombro+.5],[hs+.3,Y.hombro+2],[w(Y.axila),Y.axila]].concat(rangoY(Y.axila+1.5,fin).map(y=>[w(y),y]));
+    forma=suave(esp(der),false)+"Z";anchoEnY=y=>[CX-w(y),CX+w(y)];
+    mangas=[-1,1].map(s_=>{const br=brazo(c,s_);return`<clipPath id="cm${s_+1}"><rect x="0" y="0" width="100" height="${fx(mun-4.5)}"/></clipPath><path d="${br}" fill="url(#tela)" stroke="${col.som}" stroke-width=".15" clip-path="url(#cm${s_+1})"/>`+puno(br).replace('id="cpu"',`id="cpu${s_+1}"`).replace("#cpu)",`#cpu${s_+1})`)}).join("");
+  }
+  /* ruedo de encaje festoneado */
+  const [a0,b0]=anchoEnY(fin),[a1,b1]=anchoEnY(ruedo);
+  let fe=`M${fx(a0)} ${fx(fin-.3)} L${fx(b0)} ${fx(fin-.3)} L${fx(b1+.4)} ${fx(ruedo)}`;const n=12,wst=(b1-a1+.8)/n;
+  for(let k=n;k>0;k--){const x=a1-.4+k*wst;fe+=` Q${fx(x-wst/2)} ${fx(ruedo+.9)} ${fx(x-wst)} ${fx(ruedo)}`}fe+="Z";
+  return{ruedo,sobre,svg:mangas+`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${fruncido(Y.bajo,fin,col,1.15,16)}</g>`+
+    `<path d="${fe}" fill="${col.tela}" fill-opacity=".3"/><path d="${fe}" fill="url(#encaje)"/>`};
+},
+/* Hada: un hombro con manga capa que cae suelta, drapeado y frunce con torsión adelante */
+hada(c,m,t,v,o){
+  const {Y,H,col,ruedo,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,sh=v==="espalda"?-1:1;
+  let forma,pl="",capa="",borde="";
+  if(v==="perfil"){
+    const fp=formaPerfil(c,facil,Y.axila+1,Y.axila+1.2,ruedo);forma=fp.d;
+    pl=fruncido(Y.axila+2,ruedo,col,1.6,12);
+    capa=`<path d="M${fx(CX-1.2)} ${fx(Y.hombro+.3)} C${fx(CX-3)} ${fx(Y.cintura)} ${fx(CX-4.5)} ${fx(Y.cadera)} ${fx(CX-5.5)} ${fx(ruedo+1)} L${fx(CX-1.5)} ${fx(ruedo+2)} C${fx(CX-1)} ${fx(Y.cadera)} ${fx(CX+.4)} ${fx(Y.cintura)} ${fx(CX+1.2)} ${fx(Y.hombro+.5)}Z" fill="url(#tela)" fill-opacity=".96" stroke="${col.som}" stroke-opacity=".5" stroke-width=".14"/>`;
+  }else{
+    const eB=facil(Y.busto);
+    const libre=rangoY(Y.axila+2.4,ruedo).map(y=>[CX-sh*w(y),y]);
+    const cub=rangoY(Y.axila+.4,ruedo).map(y=>[CX+sh*w(y),y]);
+    const lado=[[CX+sh*2.8,Y.cuello+1.8],[CX+sh*hs*.6,Y.hombro+.1],[CX+sh*(hs*.86+.2),Y.hombro+.7],[CX+sh*(hs*.97+eB),Y.hombro+2.2]].concat(cub);
+    const esc=` Q${fx(CX+sh*c.bW*.02)} ${fx(Y.busto-1.4)} ${fx(CX-sh*1)} ${fx(Y.cuello+3)} Q${fx(CX+sh*1.2)} ${fx(Y.cuello+2.2)} ${fx(lado[0][0])} ${fx(lado[0][1])}`;
+    forma=suave(lado,false)+" L"+fx(libre[libre.length-1][0])+" "+fx(ruedo)+suave(libre.slice().reverse(),false).replace(/^M[^C]*/,"")+esc+"Z";
+    borde=`<path d="M${fx(libre[0][0])} ${fx(libre[0][1])}${esc}" stroke="${col.som}" stroke-opacity=".7" stroke-width=".3" fill="none"/>`;
+    /* drapeado hacia la torsión del ruedo (solo adelante) */
+    if(v==="espalda")pl=fruncido(Y.axila+3,ruedo,col,1.3,17);else{const xg=CX-sh*w(ruedo)*.15,yg=ruedo-4.5;
+    for(let k=0;k<13;k++){const u=k/12,ys=Y.hombro+2+(ruedo-3-Y.hombro-2)*u,xs=CX+sh*18,xe=CX-sh*18,ye=yg-8+16*u;
+      pl+=`<path d="M${fx(xs)} ${fx(ys)} Q${fx(CX+sh*(2-4*u))} ${fx((ys+yg)/2+1.5)} ${fx(xg)} ${fx(yg+(u-.5)*3)} Q${fx(CX-sh*8)} ${fx((yg+ye)/2)} ${fx(xe)} ${fx(ye)}" stroke="${k%2?col.som:col.luz}" stroke-opacity="${k%2?.34:.3}" stroke-width="${k%2?.36:.22}" fill="none"/>`}
+    pl+=`<ellipse cx="${fx(xg)}" cy="${fx(yg)}" rx="1.6" ry="2.4" fill="${col.som}" opacity=".25"/><path d="M${fx(xg-1.3)} ${fx(yg-1.6)} Q${fx(xg+.4)} ${fx(yg)} ${fx(xg-1)} ${fx(yg+2.2)} M${fx(xg+1.2)} ${fx(yg-1.8)} Q${fx(xg-.5)} ${fx(yg)} ${fx(xg+1)} ${fx(yg+2)}" stroke="${col.som}" stroke-opacity=".55" stroke-width=".35" fill="none"/>`;}
+    /* manga capa: sale del hombro y cae suelta al costado del brazo */
+    const sep=Math.max(c.hW,c.bW)*.5+.25,x0=CX+sh*(hs*.75),xa=CX+sh*(sep+2.2);
+    capa=`<path d="M${fx(x0-sh*1.2)} ${fx(Y.hombro+.3)} Q${fx(CX+sh*(hs+1.5))} ${fx(Y.hombro)} ${fx(CX+sh*(hs+2.3))} ${fx(Y.hombro+2.6)} C${fx(xa+sh*2)} ${fx(Y.cintura)} ${fx(xa+sh*3.4)} ${fx(Y.cadera)} ${fx(xa+sh*3.8)} ${fx(ruedo+3)} L${fx(xa-sh*1.2)} ${fx(ruedo+5)} C${fx(xa-sh*.6)} ${fx(Y.cadera+2)} ${fx(xa-sh*1.8)} ${fx(Y.cintura)} ${fx(x0)} ${fx(Y.axila)}Z" fill="url(#tela)" fill-opacity=".97" stroke="${col.som}" stroke-opacity=".5" stroke-width=".14"/>`+
+      [0,1,2].map(k=>`<path d="M${fx(CX+sh*(hs+1.2+k*.4))} ${fx(Y.hombro+2.5)} C${fx(xa+sh*(k*.9))} ${fx(Y.cintura+2)} ${fx(xa+sh*(k*1.1+.2))} ${fx(Y.cadera+3)} ${fx(xa+sh*(k*1.4-.6))} ${fx(ruedo+3.6)}" stroke="${k%2?col.luz:col.som}" stroke-opacity=".38" stroke-width=".26" fill="none"/>`).join("");
+  }
+  return{ruedo,svg:`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${pl}</g>`+borde+capa};
+},
+/* Kyle: cuello halter con drapeado, columna larga, espalda descubierta con argolla */
+kyle(c,m,t,v,o){
+  const {Y,H,col,ruedo,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5;
+  const wH=w(Y.cadera);
+  const col_=y=>y<=Y.cadera?w(y):y<=Y.rodilla?wH*(1-.12*(y-Y.cadera)/(Y.rodilla-Y.cadera)):wH*(.88+.22*(y-Y.rodilla)/(ruedo-Y.rodilla));
+  let forma,pl="",ext="";
+  if(v==="perfil"){
+    const L=perfilLados(c),wHf=anchoEn(L.fr,Y.cadera),wHe=anchoEn(L.es,Y.cadera);
+    const aj=(y,base,wh)=>y<=Y.cadera?0:Math.max(0,wh*(y<=Y.rodilla?1-.12*(y-Y.cadera)/(Y.rodilla-Y.cadera):.88+.22*(y-Y.rodilla)/(ruedo-Y.rodilla))-base(y));
+    const fp=formaPerfil(c,facil,Y.axila,Y.cintura+.5,ruedo,y=>aj(y,y2=>anchoEn(L.fr,y2),wHf),y=>aj(y,y2=>-anchoEn(L.es,y2),-wHe));forma=fp.d;
+    ext=`<path d="M${fx(CX-1.2)} ${fx(Y.cuello-.6)} Q${fx(CX+1)} ${fx(Y.cuello+1.5)} ${fx(fp.F[0][0]-.3)} ${fx(fp.F[0][1])}" stroke="${col.tela}" stroke-width="1.1" fill="none"/><path d="M${fx(CX-1.6)} ${fx(Y.cuello-.8)} L${fx(CX+1.8)} ${fx(Y.cuello-.4)}" stroke="${col.tela}" stroke-width="1" stroke-linecap="round"/>`;
+    for(let y=Y.cadera+2,i=0;y<ruedo-2;y+=3,i++)pl+=`<path d="M${fx(CX-6+Math.sin(i)*.5)} ${fx(y)} Q${fx(CX)} ${fx(y+6)} ${fx(CX+5)} ${fx(y+12)}" stroke="${col.luz}" stroke-opacity=".18" stroke-width=".3" fill="none"/>`;
+  }else{
+    const cuerpo=rangoY(Y.axila+2.5,ruedo).map(y=>[col_(y),y]);
+    const collar=`<path d="M${fx(CX-2.5)} ${fx(Y.cuello-.6)} Q${CX} ${fx(Y.cuello+.4)} ${fx(CX+2.5)} ${fx(Y.cuello-.6)} L${fx(CX+2.6)} ${fx(Y.cuello+.8)} Q${CX} ${fx(Y.cuello+1.8)} ${fx(CX-2.6)} ${fx(Y.cuello+.8)}Z" fill="url(#tela)"/>`;
+    if(v==="frente"){
+      const der=[[2.6,Y.cuello+.5],[3.4,Y.cuello+2.2],[hs*.48,Y.hombro+1.8],[w(Y.axila+1.5)*.98,Y.axila+1.5]].concat(cuerpo);
+      forma=suave(esp(der),false)+"Z";
+      /* cuello volcado (cowl) */
+      for(let k=0;k<5;k++){const u=k/4,xa=2.8+u*(c.bW*.3),ya=Y.cuello+2+u*4.5,yb=ya+2.5+u*3.5;
+        pl+=`<path d="M${fx(CX-xa)} ${fx(ya)} Q${CX} ${fx(yb)} ${fx(CX+xa)} ${fx(ya)}" stroke="${k%2?col.luz:col.som}" stroke-opacity="${k%2?.35:.5}" stroke-width="${k%2?.25:.4}" fill="none"/>`}
+      ext=collar;
+    }else{
+      /* espalda descubierta hasta la cintura */
+      const der=[[w(Y.axila+2)*.98,Y.axila+2]].concat(cuerpo);
+      const izq=der.slice().reverse().map(([x,y])=>[CX-x,y]);
+      forma=suave(der.map(([x,y])=>[CX+x,y]),false)+" L"+fx(izq[0][0])+" "+fx(izq[0][1])+suave(izq,false).replace(/^M[^C]*/,"")+` Q${fx(CX-w(Y.cintura)*.4)} ${fx(Y.cintura+1)} ${CX} ${fx(Y.cintura+3.2)} Q${fx(CX+w(Y.cintura)*.4)} ${fx(Y.cintura+1)} ${fx(CX+der[0][0])} ${fx(der[0][1])}Z`;
+      ext=collar+[-1,1].map(s_=>`<path d="M${fx(CX+s_*2)} ${fx(Y.cuello+1)} Q${fx(CX+s_*1.6)} ${fx(Y.axila+4)} ${fx(CX+s_*.9)} ${fx(Y.cintura+.8)}" stroke="${col.tela}" stroke-width=".8" fill="none"/>`).join("")+
+        `<circle cx="${CX}" cy="${fx(Y.cintura+1.4)}" r="1" fill="none" stroke="#c9a46a" stroke-width=".4"/>`+
+        [0,1,2].map(k=>`<path d="M${fx(CX-5+k*.5)} ${fx(Y.cintura+3+k*1.4)} Q${CX} ${fx(Y.cintura+6+k*1.8)} ${fx(CX+5-k*.5)} ${fx(Y.cintura+3+k*1.4)}" stroke="${col.luz}" stroke-opacity=".3" stroke-width=".3" fill="none"/>`).join("");
+    }
+    for(let k=0;k<6;k++){const x=CX+(k-2.5)*2.4;pl+=`<path d="M${fx(x)} ${fx(Y.cadera+1)} Q${fx(x+(k-2.5)*.4)} ${fx((Y.cadera+ruedo)/2)} ${fx(x+(k-2.5)*.9)} ${fx(ruedo-.3)}" stroke="${k%2?col.luz:col.som}" stroke-opacity="${k%2?.22:.35}" stroke-width=".3" fill="none"/>`}
+  }
+  return{ruedo,svg:`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${pl}</g>`+ext};
+},
+/* Chez: encaje largo sirena, breteles finos, panel central de tul nude adelante */
+chez(c,m,t,v,o){
+  const {Y,H,col,ruedo,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,wR=w(Y.rodilla);
+  const sir=y=>y<=Y.rodilla-2?w(y):wR+(y-Y.rodilla+2)/(ruedo-Y.rodilla+2)*(w(Y.cadera)*1.15-wR)*Math.pow((y-Y.rodilla+2)/(ruedo-Y.rodilla+2),.6);
+  let forma,ext="",pan="";
+  if(v==="perfil"){
+    const L=perfilLados(c);const fl=y=>y<=Y.rodilla?0:(y-Y.rodilla)/(ruedo-Y.rodilla)*5;
+    const fp=formaPerfil(c,facil,Y.axila+1,Y.axila+1.5,ruedo,fl,fl);forma=fp.d;
+    ext=`<path d="M${fx(CX-.3)} ${fx(Y.hombro+.3)} L${fx(fp.F[0][0]-1)} ${fx(fp.F[0][1])} M${fx(CX-.5)} ${fx(Y.hombro+.4)} L${fx(fp.E[fp.E.length-1][0]+.8)} ${fx(fp.E[fp.E.length-1][1])}" stroke="${col.tela}" stroke-width=".35"/>`;
+  }else{
+    const der=[[w(Y.axila+1)*.97,Y.axila+1]].concat(rangoY(Y.axila+2.5,ruedo).map(y=>[sir(y),y]));
+    const yN=v==="frente"?Y.axila+3.2:Y.axila+1.6;
+    forma=suave(esp(der),false)+` Q${fx(CX+der[0][0]*.45)} ${fx(yN)} ${CX} ${fx(yN)} Q${fx(CX-der[0][0]*.45)} ${fx(yN)} ${fx(CX-der[0][0])} ${fx(der[0][1])}Z`;
+    forma=forma.replace(/Z(?=[^Z]*$)/,"Z");
+    ext=[-1,1].map(s_=>`<path d="M${fx(CX+s_*hs*.5)} ${fx(Y.hombro+.2)} L${fx(CX+s_*der[0][0]*.62)} ${fx(Y.axila+1.6)}" stroke="${col.tela}" stroke-width=".35"/>`).join("");
+    if(v==="frente"){const bw=w(Y.busto)*.62,y0=Y.axila+3.4,y1=Y.cadera+1.5;
+      const pd=`M${fx(CX-bw)} ${fx(y0)} Q${CX} ${fx(y0+.6)} ${fx(CX+bw)} ${fx(y0)} C${fx(CX+bw*.85)} ${fx(Y.bajo+2)} ${fx(CX+bw*.55)} ${fx(Y.cintura+2)} ${fx(CX+bw*.38)} ${fx(y1-2)} Q${CX} ${fx(y1+1)} ${fx(CX-bw*.38)} ${fx(y1-2)} C${fx(CX-bw*.55)} ${fx(Y.cintura+2)} ${fx(CX-bw*.85)} ${fx(Y.bajo+2)} ${fx(CX-bw)} ${fx(y0)}Z`;
+      pan=`<path d="${pd}" fill="#d9b9a2" fill-opacity=".55"/><path d="${pd}" fill="none" stroke="url(#encaje)" stroke-width="1.6"/><path d="${pd}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".15"/>`}
+  }
+  return{ruedo,svg:`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#tela)" fill-opacity=".78"/><path d="${forma}" fill="url(#encaje)"/><g clip-path="url(#cv)">${pan}</g><path d="${forma}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".15"/>`+ext};
+},
+/* Text: enagua de encaje con forro nude, escote en V y falda de gasa asimétrica */
+text(c,m,t,v,o){
+  const {Y,H,col,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,sh=v==="espalda"?-1:1;
+  const yA=Y.ingle+2,yB=Y.rodilla-2; /* borde del encaje: alto de un lado, bajo del otro */
+  const hA=Y.rodilla+4,hB=Y.tobillo-6; /* ruedo de la gasa */
+  const ruedo=hA;
+  let forma,falda="",ext="",enc="";
+  if(v==="perfil"){
+    const fp=formaPerfil(c,facil,Y.axila+1.5,Y.axila+1.5,(yA+yB)/2);forma=fp.d;
+    const xa=fp.F[fp.F.length-1][0],xb=fp.E[0][0];
+    falda=`<path d="M${fx(xb)} ${fx((yA+yB)/2)} L${fx(xa)} ${fx((yA+yB)/2)} C${fx(xa+1.5)} ${fx(Y.rodilla)} ${fx(xa+2)} ${fx(hA)} ${fx(xa+2.5)} ${fx((hA+hB)/2)} Q${CX} ${fx(hA+2)} ${fx(xb-2.5)} ${fx(hB)} C${fx(xb-2)} ${fx(Y.rodilla)} ${fx(xb-1)} ${fx(Y.muslo)} ${fx(xb)} ${fx((yA+yB)/2)}Z" fill="${col.tela}" fill-opacity=".5"/>`;
+    ext=`<path d="M${fx(CX-.3)} ${fx(Y.hombro+.3)} L${fx(fp.F[0][0]-1)} ${fx(fp.F[0][1])} M${fx(CX-.5)} ${fx(Y.hombro+.4)} L${fx(fp.E[fp.E.length-1][0]+.8)} ${fx(fp.E[fp.E.length-1][1])}" stroke="${col.tela}" stroke-width=".35"/>`;
+  }else{
+    const yMax=Math.max(yA,yB);
+    const der=[[w(Y.axila+1.5)*.97,Y.axila+1.5]].concat(rangoY(Y.axila+3,yMax).map(y=>[w(y),y]));
+    const R=der.map(([x,y])=>[CX+x,y]).filter(([x,y])=>y<=(sh>0?yB:yA)+.01),Lf=der.map(([x,y])=>[CX-x,y]).filter(([x,y])=>y<=(sh>0?yA:yB)+.01);
+    const yR=sh>0?yB:yA,yL=sh>0?yA:yB;
+    const yV=v==="frente"?Y.busto+1.2:Y.axila+2.5;
+    forma=suave(R,false)+` L${fx(CX+w(yR))} ${fx(yR)} Q${CX} ${fx((yR+yL)/2+1)} ${fx(CX-w(yL))} ${fx(yL)}`+suave(Lf.slice().reverse(),false).replace(/^M[^C]*/,"")+` L${fx(CX-der[0][0]*.55)} ${fx(Y.axila+.6)} L${CX} ${fx(yV)} L${fx(CX+der[0][0]*.55)} ${fx(Y.axila+.6)}Z`;
+    ext=[-1,1].map(s_=>`<path d="M${fx(CX+s_*hs*.5)} ${fx(Y.hombro+.2)} L${fx(CX+s_*der[0][0]*.55)} ${fx(Y.axila+.7)}" stroke="${col.tela}" stroke-width=".35"/>`).join("")+
+      `<path d="M${fx(CX-der[0][0]*.55)} ${fx(Y.axila+.6)} L${CX} ${fx(yV)} L${fx(CX+der[0][0]*.55)} ${fx(Y.axila+.6)}" stroke="#000" stroke-width=".3" fill="none"/>`;
+    /* gasa: desde el borde del encaje, cae asimétrica */
+    const wL=w(yL)+.5,wR=w(yR)+.5,hR=sh>0?hB:hA,hL=sh>0?hA:hB;
+    const fd=`M${fx(CX-wL)} ${fx(yL-.5)} Q${CX} ${fx((yR+yL)/2+.5)} ${fx(CX+wR)} ${fx(yR-.5)} C${fx(CX+wR+1.5)} ${fx(yR+4)} ${fx(CX+wR+3)} ${fx(hR-4)} ${fx(CX+wR+3.5)} ${fx(hR)} Q${fx(CX+wR*.2)} ${fx((hR+hL)/2+2)} ${fx(CX-wL-1.5)} ${fx(hL)} C${fx(CX-wL-1)} ${fx(hL-3)} ${fx(CX-wL-.3)} ${fx(yL+3)} ${fx(CX-wL)} ${fx(yL-.5)}Z`;
+    let pf="";for(let k=0;k<8;k++){const u=(k+.5)/8,xt=CX-wL+(wL+wR)*u,xb=CX-wL-1.5+(wL+wR+5)*u;pf+=`<path d="M${fx(xt)} ${fx(yL+(yR-yL)*u)} Q${fx(xt+(xb-xt)*.4)} ${fx(Y.rodilla+2)} ${fx(xb)} ${fx(hL+(hR-hL)*u-.5)}" stroke="#000" stroke-opacity=".35" stroke-width=".25" fill="none"/>`}
+    falda=`<clipPath id="cf"><path d="${fd}"/></clipPath><path d="${fd}" fill="${col.tela}" fill-opacity=".45"/><g clip-path="url(#cf)">${pf}</g>`;
+  }
+  return{ruedo,svg:falda+`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="${col.forro}" fill-opacity=".92"/><path d="${forma}" fill="url(#encaje)"/><path d="${forma}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".18"/>`+ext};
+}
+};
+/* ---------- vestido ---------- */
+const ancho=(k,v,t,f,e)=>Math.max(v,G()[t][k][0])*f*e;
+function vestido(c,m,t,v){
+  const Y=c.Y,H=c.H,e=c.e,col=P.colores[colorI],k=.5;
+  const top0=P.desde==="axila"?Y.axila:Y.hombro,ruedo=Math.min(top0+(P.largo||P.largoDib)[t]*e,PISO-.4),vol=4.2*e*1.6,enc=1.6;
+  /* tela elastizada: sigue el cuerpo. Solo se separa apenas si la prenda sobra en esa zona. */
+  const holg=k2=>{const[a]=G()[t][k2];return m[k2]<a?Math.min(.6,(a-m[k2])*.08):.05};
+  const eB=holg("busto"),eW=holg("cintura"),eH=holg("cadera");
+  const facil=y=>y<=Y.busto?eB:y<=Y.cintura?eB+(eW-eB)*(y-Y.busto)/(Y.cintura-Y.busto):y<=Y.cadera?eW+(eH-eW)*(y-Y.cintura)/(Y.cadera-Y.cintura):eH;
+  const fin=ruedo-vol;
+  const muestras=a=>{const ys=[];for(let y=a;y<fin;y+=1.5)ys.push(y);ys.push(fin);return ys};
+  let forma,copas="",breteles="",top,bordes;
+  if(MODELOS[P.modelo])return MODELOS[P.modelo](c,m,t,v,{Y,H,col,ruedo,facil});
+  if(P.modelo==="nudos")return vestidoNudos(c,m,t,v,{Y,H,col,ruedo,facil});
+  if(P.modelo==="grey")return vestidoGrey(c,m,t,v,{Y,H,e,col,ruedo,vol,facil,muestras});
+  if(v==="perfil"){
+    const L=perfilLados(c);top=Y.bajo-1;
+    const fr=muestras(top).map(y=>[anchoEn(L.fr,y)+facil(y),y]);
+    const es=muestras(Y.axila+.8).reverse().map(y=>[anchoEn(L.es,y)-facil(y),y]);
+    const F=fr.map(([x,y])=>[CX+x,y]),E=es.map(([x,y])=>[CX+x,y]);
+    forma=suave(F,false)+" L"+E[0][0].toFixed(2)+" "+E[0][1].toFixed(2)+suave(E,false).replace(/^M[^C]*/,"")+"Z";
+    bordes=[CX+fr[fr.length-1][0],CX+es[0][0]];
+    copas=`<path d="M${CX+c.bD*.42} ${Y.axila-.6} Q${CX+c.bD*.7} ${Y.busto-1} ${CX+c.bD*.6} ${Y.busto+.6} Q${CX+c.bD*.55} ${Y.bajo-.5} ${CX+c.bD*.36} ${Y.bajo-.6} L${CX+c.bD*.2} ${Y.axila+.4}Z" fill="url(#encaje)" stroke="#111" stroke-width=".12"/>`;
+    breteles=`<path d="M${CX-.2} ${Y.hombro+.4} L${CX+c.bD*.45} ${Y.axila-.4}" stroke="#151515" stroke-width=".42"/>`;
+  }else{
+    const ext=torsoFrente(c).slice(0,22).map(([x,y])=>[x,y]);
+    top=v==="frente"?Y.bajo-.6:Y.axila+.6;
+    const der=muestras(top).map(y=>[anchoEn(ext,y)+facil(y),y]);
+    forma=suave(esp(der),false)+"Z";
+    const xh=der[der.length-1][0];bordes=[CX-xh,CX+xh];
+    var bW=c.bW+eB*2;
+    if(v==="frente"){
+      const ax=bW*k*.94,ap=bW*.27;
+      copas=[-1,1].map(s=>`<path d="M${CX+s*ax} ${Y.bajo-.4} Q${CX+s*ap*1.25} ${Y.axila-1.2} ${CX+s*ap} ${Y.axila-2.6} Q${CX+s*ap*.45} ${Y.busto-1} ${CX+s*.5} ${Y.bajo-.6} Q${CX+s*ax*.5} ${Y.bajo+.3} ${CX+s*ax} ${Y.bajo-.4}Z" fill="url(#encaje)" stroke="#111" stroke-width=".12"/><path d="M${CX+s*ap} ${Y.axila-2.6} Q${CX+s*ap*.45} ${Y.busto-1} ${CX+s*.5} ${Y.bajo-.6}" stroke="#000" stroke-width=".38" stroke-dasharray=".08 .22" fill="none"/>`).join("")+
+        `<path d="M${CX-anchoEn(ext,Y.bajo-.5)} ${Y.bajo-.5} Q${CX} ${Y.bajo+.6} ${CX+anchoEn(ext,Y.bajo-.5)} ${Y.bajo-.5}" stroke="#111" stroke-width=".5" fill="none"/>`;
+      breteles=[-1,1].map(s=>`<path d="M${CX+s*bW*.27} ${Y.axila-2.6} L${CX+s*c.hom*.3} ${Y.hombro+.2}" stroke="#151515" stroke-width=".42"/>`).join("");
+    }else{
+      const xa=anchoEn(ext,Y.axila+.8)+eB;
+      breteles=[-1,1].map(s=>`<path d="M${CX+s*bW*.3} ${Y.axila+.8} L${CX+s*c.hom*.3} ${Y.hombro+.2}" stroke="#151515" stroke-width=".42"/>`).join("")+
+        `<path d="M${CX-xa} ${Y.axila+.8} L${CX+xa} ${Y.axila+.8}" stroke="#111" stroke-width=".5"/>`;
+    }
+  }
+  /* fruncido horizontal recortado a la forma */
+  let fr="";
+  let i=0;
+  for(let y=top+1;y<ruedo-vol;y+=1.15){
+    const curva=(v==="perfil"?.4:.8)+Math.sin(i*1.7)*.35,d1=Math.sin(i*2.3)*.5,d2=Math.cos(i*1.3)*.5;i++;
+    const cv=v==="perfil"?curva:curva+1.1,sl=v==="perfil"?0:Math.sin(i*.9)*.6;
+    fr+=`<path d="M${CX-16} ${y-1.4+d1} Q${CX-6} ${y+cv+d2} ${CX+sl} ${y+cv*.9} Q${CX+6} ${y+cv-d1} ${CX+16} ${y-1.4+d2}" stroke="${col.som}" stroke-opacity=".3" stroke-width=".36" fill="none"/><path d="M${CX-16} ${y-.95+d1} Q${CX-6} ${y+cv+d2+.45} ${CX+sl} ${y+cv*.9+.45} Q${CX+6} ${y+cv-d1+.45} ${CX+16} ${y-.95+d2}" stroke="${col.luz}" stroke-opacity=".28" stroke-width=".22" fill="none"/>`;
+  }
+  const [x1,x2]=[Math.min(...bordes),Math.max(...bordes)];
+  return{ruedo,svg:
+    `<clipPath id="cv"><path d="${forma}"/></clipPath>`+
+    `<path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${fr}<rect x="${CX-30}" y="${top}" width="60" height="${ruedo-top}" fill="url(#sombraLat)"/></g>`+
+    volado(x1,x2,ruedo-vol,vol,enc,col)+copas+breteles};
+}
+/* Vestido Nudos: cuello alto, sin mangas, base de tul transparente, copas y bandas fruncidas, tiras cruzadas y lazos largos */
+function vestidoNudos(c,m,t,v,o){
+  const {Y,H,col,ruedo,facil}=o,f=n=>n.toFixed(2);
+  const ci=col.cinta||col.tela,cl=col.cintaLuz||col.luz,cs=col.cinta?"#000":col.som;
+  const rango=(a,b,d)=>{const r=[];for(let y=a;y<b;y+=(d||1.5))r.push(y);r.push(b);return r};
+  const hs=c.hom*.5;
+  let forma,ancho;
+  if(v==="perfil"){
+    const L=perfilLados(c);
+    const fr=rango(Y.cuello-1.4,ruedo).map(y=>[CX+anchoEn(L.fr,y)+(y>Y.hombro?facil(y):.25),y]);
+    const es=rango(Y.cuello-1.4,ruedo).reverse().map(y=>[CX+anchoEn(L.es,y)-(y>Y.hombro?facil(y):.25),y]);
+    forma=suave(fr,false)+" L"+f(es[0][0])+" "+f(es[0][1])+suave(es,false).replace(/^M[^C]*/,"")+"Z";
+    ancho=y=>[CX+anchoEn(L.es,y)-facil(y),CX+anchoEn(L.fr,y)+facil(y)];
+  }else{
+    const ext=torsoFrente(c).slice(0,22);
+    const w=y=>anchoEn(ext,y)+facil(y);
+    const der=[[2.25,Y.cuello-1.5],[2.35,Y.cuello+.6],[2.9,Y.cuello+1.6],[hs*.58,Y.hombro+.25],[hs*.66,Y.hombro+1.3],[hs*.62+.6,Y.axila-.2],[w(Y.axila+2.2)*.97,Y.axila+2.2]].concat(rango(Y.axila+3.5,ruedo).map(y=>[w(y),y]));
+    forma=suave(esp(der),false)+"Z";
+    ancho=y=>[CX-w(y),CX+w(y)];
+  }
+  const sh=v==="espalda"?-1:1;
+  /* punto sobre el cuerpo: u de -1 (izquierda) a 1 (derecha) */
+  const P_=(u,y)=>{const[a,b]=ancho(y);return[(a+b)/2+(b-a)/2*u*sh,y]};
+  const tira=(a,b,an,cv)=>{const p=P_(...a),q=P_(...b),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2+(cv||1);
+    const d=`M${f(p[0])} ${f(p[1])} Q${f(mx)} ${f(my)} ${f(q[0])} ${f(q[1])}`;
+    return`<path d="${d}" stroke="${cs}" stroke-opacity=".55" stroke-width="${f(an+.25)}" fill="none"/><path d="${d}" stroke="${ci}" stroke-width="${f(an)}" fill="none"/><path d="${d}" stroke="${cl}" stroke-opacity=".45" stroke-width="${f(an*.25)}" fill="none" transform="translate(0 -${f(an*.18)})"/>`};
+  /* banda ancha fruncida entre dos líneas */
+  const banda=(a1,b1,a2,b2,cv)=>{const p1=P_(...a1),q1=P_(...b1),p2=P_(...a2),q2=P_(...b2);
+    let s_=`<path d="M${f(p1[0])} ${f(p1[1])} Q${f((p1[0]+q1[0])/2)} ${f((p1[1]+q1[1])/2+cv)} ${f(q1[0])} ${f(q1[1])} L${f(q2[0])} ${f(q2[1])} Q${f((p2[0]+q2[0])/2)} ${f((p2[1]+q2[1])/2+cv)} ${f(p2[0])} ${f(p2[1])}Z" fill="url(#tela)" fill-opacity=".97"/>`;
+    for(let k=1;k<5;k++){const u=k/5,a=[p1[0]+(p2[0]-p1[0])*u,p1[1]+(p2[1]-p1[1])*u],b=[q1[0]+(q2[0]-q1[0])*u,q1[1]+(q2[1]-q1[1])*u];
+      s_+=`<path d="M${f(a[0])} ${f(a[1])} Q${f((a[0]+b[0])/2)} ${f((a[1]+b[1])/2+cv+(k%2?.35:-.2))} ${f(b[0])} ${f(b[1])}" stroke="${k%2?col.som:col.luz}" stroke-opacity="${k%2?.5:.4}" stroke-width="${k%2?.3:.2}" fill="none"/>`}
+    return s_};
+  /* tul base: transparente, con un velo de color */
+  let base=`<path d="${forma}" fill="url(#tela)" fill-opacity=".5"/><path d="${forma}" fill="none" stroke="${col.som}" stroke-opacity=".55" stroke-width=".18"/>`;
+  let capas="",tiras="",lazos="";
+  if(v==="perfil"){
+    capas=banda([-1,Y.bajo-1.2],[1,Y.bajo-1.2],[-1,Y.bajo+1],[1,Y.bajo+1],0)+banda([-1,Y.cintura+1],[1,Y.cintura-2],[-1,Y.cintura+4],[1,Y.cintura+1],.3)+banda([-1,Y.cadera+3],[1,Y.cadera+.5],[-1,ruedo],[1,ruedo],.2)+
+      `<path d="M${f(P_(1,Y.axila+1)[0]-1)} ${f(Y.axila+1)} Q${f(P_(1,Y.busto)[0]+.4)} ${f(Y.busto)} ${f(P_(1,Y.bajo)[0]-.5)} ${f(Y.bajo-.8)} L${f(P_(0,Y.bajo)[0])} ${f(Y.bajo-.8)}Z" fill="url(#tela)" fill-opacity=".95"/>`;
+    tiras=tira([-1,Y.hombro+2],[1,Y.bajo+2],.6,.8)+tira([-1,Y.cintura],[1,Y.cadera],.6,.6)+tira([1,Y.cintura+3],[-1,Y.cadera+2],.6,.6);
+    const xl=P_(-.6,Y.cadera+2);
+    lazos=`<path d="M${f(xl[0])} ${f(xl[1])} q-.8 ${f((ruedo-xl[1])*.5)} -.3 ${f(ruedo-xl[1]+.18*H)}" stroke="${ci}" stroke-width=".7" fill="none"/>`;
+  }else{
+    const esp_=v==="espalda";
+    /* copas (solo de frente) */
+    if(!esp_){
+      const bw=ancho(Y.busto)[1]-CX;
+      capas+=[-1,1].map(s=>{const xo=CX+s*bw*.95,xi=CX+s*.6,xt=CX+s*bw*.45;
+        return`<path d="M${f(xi)} ${f(Y.bajo-.6)} Q${f(CX+s*bw*.25)} ${f(Y.busto-1)} ${f(xt)} ${f(Y.axila+1.6)} Q${f(CX+s*bw*.85)} ${f(Y.busto-1.5)} ${f(xo)} ${f(Y.bajo-.5)} Q${f(CX+s*bw*.5)} ${f(Y.bajo+.6)} ${f(xi)} ${f(Y.bajo-.6)}Z" fill="url(#tela)" fill-opacity=".97"/>`+
+        [.3,.55,.8].map(u=>`<path d="M${f(xt+(xi-xt)*u*.2)} ${f(Y.axila+1.6+(Y.bajo-Y.axila)*u*.3)} Q${f(CX+s*bw*(.3+.3*u))} ${f(Y.busto)} ${f(xi+(xo-xi)*u)} ${f(Y.bajo-.4)}" stroke="${col.som}" stroke-opacity=".4" stroke-width=".22" fill="none"/>`).join("")}).join("");
+    }
+    capas+=banda([-1.05,Y.bajo-.6],[1.05,Y.bajo-.6],[-1.05,Y.bajo+1.4],[1.05,Y.bajo+1.4],.5);
+    capas+=banda([-1.05,Y.cintura+3.5],[1.05,Y.cintura-1.5],[-1.05,Y.cadera-1],[1.05,Y.cintura+3],.4);
+    capas+=banda([-1.05,Y.cadera+2],[1.05,Y.cadera+5],[-1.05,ruedo-.2],[1.05,ruedo-.2],.6);
+    tiras=tira([-.55,Y.hombro+.6],[1.05,Y.bajo+.4],.65,1.2)+tira([1.05,Y.axila+3],[-1.05,Y.cintura-.5],.65,1)+
+      tira([-1.05,Y.bajo+2.5],[1.05,Y.cintura+1.5],.6,.8)+tira([1.05,Y.cintura+4.5],[-1.05,Y.cadera+1.5],.6,.8)+
+      tira([-1.05,Y.cadera-2.5],[1.05,Y.cadera+2.5],.6,.8)+tira([1.05,Y.cadera+6],[-1.05,ruedo-3],.6,.6);
+    /* argollas en los cruces */
+    const ar=[[0,Y.bajo+.3],[-.5,Y.cadera+2.2],[.55,Y.cintura+2.4]].map(([u,y])=>{const p=P_(u,y);return`<circle cx="${f(p[0])}" cy="${f(p[1])}" r=".55" fill="none" stroke="${ci==="#efede9"?"#a9a39a":cs}" stroke-width=".25"/>`}).join("");
+    tiras+=ar;
+    /* lazos largos desde la cadera */
+    const cinta=(p,lar,ond,an,k)=>{const x0=p[0],y0=p[1],x1=x0+ond,yb=y0+lar;
+      const d=`M${f(x0)} ${f(y0)} C${f(x0+ond*.1)} ${f(y0+lar*.4)} ${f(x1-ond*.4+k)} ${f(y0+lar*.7)} ${f(x1)} ${f(yb)}`;
+      return`<path d="${d}" stroke="${cs}" stroke-opacity=".5" stroke-width="${f(an+.25)}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${ci}" stroke-width="${f(an)}" fill="none" stroke-linecap="round"/>`};
+    const pa=P_(-.55,Y.cadera+2.2),pb=P_(.6,ruedo-3.2);
+    lazos=cinta(pa,ruedo-pa[1]+.2*H,-1.2*sh,.7,.6)+cinta([pa[0]+.5*sh,pa[1]],ruedo-pa[1]+.15*H,.8*sh,.7,-.5)+
+      cinta(pb,.12*H,1.6*sh,.65,.4)+cinta([pb[0]-.4*sh,pb[1]],.16*H,2.6*sh,.65,-.4);
+  }
+  return{ruedo,svg:`<clipPath id="cv"><path d="${forma}"/></clipPath>`+base+`<g clip-path="url(#cv)">${capas}${tiras}</g>`+lazos};
+}
+/* Vestido Grey: un hombro con tira al cuello, fruncido en la cintura, banda cruzada con nudo en la cadera, falda suelta con puntas y lazos largos */
+function vestidoGrey(c,m,t,v,o){
+  const {Y,H,col,ruedo,facil}=o,f=n=>n.toFixed(2);
+  const rango=(a,b)=>{const r=[];for(let y=a;y<b;y+=1.5)r.push(y);r.push(b);return r};
+  const ys=ruedo-(ruedo-Y.hombro)*.3; /* donde termina lo ajustado y empieza la falda */
+  const sh=v==="espalda"?-1:1; /* lado del hombro: en frente, a la derecha de la imagen */
+  let forma,falda="",banda="",lazos="",tira="",borde="",pl="";
+  if(v==="perfil"){
+    const L=perfilLados(c);
+    const fr=rango(Y.busto-2.6,ys).map(y=>[anchoEn(L.fr,y)+facil(y),y]);
+    const es=rango(Y.axila+.6,ys).reverse().map(y=>[anchoEn(L.es,y)-facil(y),y]);
+    const F=fr.map(([x,y])=>[CX+x,y]),E=es.map(([x,y])=>[CX+x,y]);
+    forma=suave(F,false)+" L"+f(E[0][0])+" "+f(E[0][1])+suave(E,false).replace(/^M[^C]*/,"")+" Q"+f(CX)+" "+f(Y.axila-1.5)+" "+f(F[0][0])+" "+f(F[0][1])+"Z";
+    tira=`<path d="M${f(CX-c.bD*.25)} ${f(Y.hombro+.6)} Q${f(CX)} ${f(Y.hombro-.2)} ${f(CX+c.bD*.25)} ${f(Y.hombro+.8)} L${f(F[0][0]-.4)} ${f(F[0][1]+.3)} Q${f(CX)} ${f(Y.axila-.6)} ${f(E[E.length-1][0]+.4)} ${f(E[E.length-1][1]+.3)}Z" fill="url(#tela)" stroke="${col.som}" stroke-opacity=".5" stroke-width=".15"/>`;
+    for(let y=Y.bajo,i=0;y<ys;y+=1.6,i++){const d=Math.sin(i*1.9)*.4;pl+=`<path d="M${CX-12} ${f(y-.8+d)} Q${CX} ${f(y+1)} ${CX+12} ${f(y-.4-d)}" stroke="${col.som}" stroke-opacity=".32" stroke-width=".38" fill="none"/><path d="M${CX-12} ${f(y-.3+d)} Q${CX} ${f(y+1.5)} ${CX+12} ${f(y+.1-d)}" stroke="${col.luz}" stroke-opacity=".3" stroke-width=".22" fill="none"/>`}
+    const xa=F[F.length-1][0],xb=E[0][0];
+    falda=`<path d="M${f(xb)} ${f(ys)} L${f(xa)} ${f(ys)} C${f(xa+.8)} ${f(ys+3)} ${f(xa+1.6)} ${f(ruedo-1)} ${f(xa+1.8)} ${f(ruedo+2.5)} Q${f(CX)} ${f(ruedo-.8)} ${f(xb-1.6)} ${f(ruedo+5)} C${f(xb-1.4)} ${f(ruedo-2)} ${f(xb-1)} ${f(ys+3)} ${f(xb)} ${f(ys)}Z" fill="url(#tela)" fill-opacity=".92" stroke="${col.som}" stroke-opacity=".4" stroke-width=".12"/>`;
+  }else{
+    const ext=torsoFrente(c).slice(0,22),hs=c.hom*.5,eB=facil(Y.busto);
+    const libre=rango(Y.axila+2.8,ys).map(y=>[CX-sh*(anchoEn(ext,y)+facil(y)),y]);
+    const cub=rango(Y.axila+.4,ys).map(y=>[CX+sh*(anchoEn(ext,y)+facil(y)),y]);
+    const lado=[[CX+sh*2.6,Y.cuello+1.4],[CX+sh*hs*.6,Y.hombro+.05],[CX+sh*(hs*.86+.2),Y.hombro+.6],[CX+sh*(hs*.97+eB),Y.hombro+2.2]].concat(cub);
+    const bajo=libre.slice().reverse();
+    const escote=` Q${f(CX+sh*c.bW*.05)} ${f(Y.busto-.6)} ${f(CX-sh*1.2)} ${f(Y.cuello+2.6)} Q${f(CX-sh*2)} ${f(Y.cuello+1.8)} ${f(lado[0][0])} ${f(lado[0][1])}`;
+    forma=suave(lado,false)+" L"+f(bajo[0][0])+" "+f(bajo[0][1])+suave(bajo,false).replace(/^M[^C]*/,"")+escote+"Z";
+    borde=`<path d="M${f(libre[0][0])} ${f(libre[0][1])}${escote}" stroke="${col.som}" stroke-opacity=".8" stroke-width=".35" fill="none"/>`;
+    /* tira fina que sube del hombro y rodea el cuello */
+    const tr=`M${f(CX+sh*hs*.55)} ${f(Y.hombro+.3)} Q${f(CX+sh*2.6)} ${f(Y.cuello+.6)} ${f(CX+sh*1.75)} ${f(Y.cuello-1.4)}`;
+    tira=`<path d="${tr}" stroke="${col.som}" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="${tr}" stroke="${col.tela}" stroke-width=".75" fill="none" stroke-linecap="round"/>`;
+    /* fruncido horizontal desde abajo del busto */
+    for(let y=Y.bajo-1,i=0;y<ys;y+=1.25,i++){const cv=.9+Math.sin(i*1.7)*.35,d1=Math.sin(i*2.3)*.4,d2=Math.cos(i*1.3)*.4;
+      pl+=`<path d="M${CX-17} ${f(y-1.3+d1)} Q${CX} ${f(y+cv+d2)} ${CX+17} ${f(y-1.3+d2)}" stroke="${col.som}" stroke-opacity=".3" stroke-width=".34" fill="none"/><path d="M${CX-17} ${f(y-.85+d1)} Q${CX} ${f(y+cv+d2+.45)} ${CX+17} ${f(y-.85+d2)}" stroke="${col.luz}" stroke-opacity=".26" stroke-width=".2" fill="none"/>`}
+    /* pliegues suaves del busto hacia el costado */
+    for(let k=0;k<4;k++){const y0=Y.axila+3+k*1.4;pl+=`<path d="M${f(CX-sh*2)} ${f(y0+2)} Q${f(CX+sh*c.bW*.25)} ${f(y0+.6)} ${f(CX+sh*(c.bW*.5+1))} ${f(y0-1.2)}" stroke="${col.som}" stroke-opacity=".22" stroke-width=".3" fill="none"/>`}
+    /* banda cruzada: baja desde la cadera del otro lado hasta el nudo */
+    const wH=anchoEn(ext,Y.cadera)+facil(Y.cadera),xk=CX+sh*(anchoEn(ext,ys)*.72),yk=ys-1.4;
+    const t0=[CX-sh*(wH+1),Y.cadera-6.5],b0=[CX-sh*(wH+1),Y.cadera-1.5];
+    const bandaD=`M${f(t0[0])} ${f(t0[1])} Q${f(CX)} ${f(Y.cadera-4.5)} ${f(xk)} ${f(yk-1.6)} L${f(xk)} ${f(yk+1.2)} Q${f(CX)} ${f(Y.cadera+2.4)} ${f(b0[0])} ${f(b0[1])}Z`;
+    banda=`<path d="${bandaD}" fill="url(#tela)"/>`;
+    for(let k=1;k<6;k++){const u=k/6;banda+=`<path d="M${f(t0[0])} ${f(t0[1]+(b0[1]-t0[1])*u)} Q${f(CX)} ${f(Y.cadera-4.5+7*u+(k%2?.4:-.3))} ${f(xk)} ${f(yk-1.6+2.8*u)}" stroke="${k%2?col.som:col.luz}" stroke-opacity="${k%2?.38:.32}" stroke-width="${k%2?.36:.24}" fill="none"/>`}
+    banda+=`<path d="M${f(t0[0])} ${f(t0[1])} Q${f(CX)} ${f(Y.cadera-4.5)} ${f(xk)} ${f(yk-1.6)}" stroke="${col.som}" stroke-opacity=".45" stroke-width=".22" fill="none"/>`;
+    if(v==="espalda")banda="";
+    /* falda suelta con puntas (pañuelo) */
+    const w=anchoEn(ext,ys)+facil(ys),R=CX+sh*w,Lx=CX-sh*w;
+    const pts=[[R+sh*1.8,ruedo+2.5],[R-sh*1.2,ruedo-.6],[CX+sh*w*.3,ruedo-1.6],[CX-sh*w*.2,ruedo-.2],[CX-sh*w*.7,ruedo+2.4],[Lx-sh*2.4,ruedo+8]];
+    let fp=`M${f(Lx)} ${f(ys)} L${f(R)} ${f(ys)} C${f(R+sh*.6)} ${f(ys+4)} ${f(R+sh*1.5)} ${f(ruedo-2.5)} ${f(pts[0][0])} ${f(pts[0][1])}`;
+    for(let k=1;k<pts.length;k++){const p0=pts[k-1],p1=pts[k];fp+=` Q${f((p0[0]+p1[0])/2)} ${f(Math.min(p0[1],p1[1])-.6)} ${f(p1[0])} ${f(p1[1])}`}
+    fp+=` C${f(Lx-sh*2)} ${f(ruedo-1)} ${f(Lx-sh*.8)} ${f(ys+4)} ${f(Lx)} ${f(ys)}Z`;
+    let pf="";for(let k=0;k<7;k++){const u=(k+.5)/7,xt=Lx+(R-Lx)*u,xb=(Lx-sh*2)+((R+sh*1.6)-(Lx-sh*2))*u;pf+=`<path d="M${f(xt)} ${f(ys+.5)} Q${f(xt+(xb-xt)*.3+Math.sin(k*2)*.8)} ${f((ys+ruedo)/2)} ${f(xb)} ${f(ruedo+.5+Math.sin(k*1.7)*1.2)}" stroke="${k%2?col.som:col.luz}" stroke-opacity="${k%2?.4:.3}" stroke-width="${k%2?.32:.22}" fill="none"/>`}
+    falda=`<clipPath id="cf"><path d="${fp}"/></clipPath><path d="${fp}" fill="url(#tela)" fill-opacity=".9" stroke="${col.som}" stroke-opacity=".45" stroke-width=".12"/><g clip-path="url(#cf)">${pf}</g>`;
+    /* nudo y lazos largos */
+    const xk2=v==="espalda"?CX+sh*(w-.4):xk,lg=ruedo+8-yk;
+    const cinta=(dx,lar,ond,an)=>{const x0=xk2+dx,x1=x0+ond,yb=yk+lar;return`<path d="M${f(x0-an/2)} ${f(yk)} C${f(x0-an/2+ond*.2)} ${f(yk+lar*.35)} ${f(x1-an/2-ond*.3)} ${f(yk+lar*.7)} ${f(x1-an/2)} ${f(yb)} L${f(x1+an/2)} ${f(yb-1.6)} C${f(x1+an/2-ond*.3)} ${f(yk+lar*.68)} ${f(x0+an/2+ond*.2)} ${f(yk+lar*.33)} ${f(x0+an/2)} ${f(yk)}Z" fill="url(#tela)" stroke="${col.som}" stroke-opacity=".55" stroke-width=".14"/><path d="M${f(x0)} ${f(yk+1)} C${f(x0+ond*.15)} ${f(yk+lar*.4)} ${f(x1-ond*.3)} ${f(yk+lar*.7)} ${f(x1)} ${f(yb-1.8)}" stroke="${col.luz}" stroke-opacity=".4" stroke-width=".2" fill="none"/>`};
+    lazos=cinta(-.4*sh,lg,1.4*sh,1.6)+cinta(.6*sh,lg*.8,2.2*sh,1.3)+(v==="espalda"?"":
+      `<path d="M${f(xk-1.4)} ${f(yk)} Q${f(xk)} ${f(yk-1.6)} ${f(xk+1.4)} ${f(yk)} Q${f(xk)} ${f(yk+1.6)} ${f(xk-1.4)} ${f(yk)}Z" fill="url(#tela)" stroke="${col.som}" stroke-opacity=".75" stroke-width=".2"/>`);
+  }
+  return{ruedo,svg:
+    falda+`<clipPath id="cv"><path d="${forma}"/></clipPath>`+
+    `<path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${pl}${banda}</g>`+borde+tira+lazos};
+}
+function volado(a,b,y,alto,enc,col,liso){
+  /* volado de tul: sale pegado al cuerpo y se abre apenas hacia el ruedo; la puntilla solo asoma */
+  const fl=1.5,n=Math.max(8,Math.round((b-a)/1.3)),A=a-fl,B=b+fl,w=(B-A)/n,yb=y+alto;
+  let p=`M${a} ${y} L${b} ${y} Q${b+fl*.4} ${y+alto*.5} ${B} ${yb-.4}`;
+  for(let i=n;i>0;i--){const x=A+i*w,h=(i%2?.9:.5);p+=` Q${x-w/2} ${yb+h} ${x-w} ${yb-.4+(i%3?0:.25)}`}
+  p+=` Q${a-fl*.4} ${y+alto*.5} ${a} ${y}Z`;
+  let l=`M${A+.6} ${yb-.6} L${B-.6} ${yb-.6} L${B-.6} ${yb+.45}`;
+  const m=n*2,w2=(B-A-1.2)/m;
+  for(let i=m;i>0;i--){const x=A+.6+i*w2;l+=` Q${x-w2/2} ${yb+.95} ${x-w2} ${yb+.45}`}
+  l+="Z";
+  let pl="";for(let i=0;i<n;i++){const xt=a+(i+.5)*(b-a)/n,xb=A+(i+.5)*w;pl+=`<path d="M${xt} ${y+.2} Q${(xt+xb)/2+.2} ${y+alto*.55} ${xb} ${yb-.2}" stroke="${col.som}" stroke-opacity=".45" stroke-width=".26" fill="none"/>`}
+  return(liso?"":`<path d="${l}" fill="url(#encaje)" stroke="#111" stroke-width=".06"/>`)+`<path d="${p}" fill="url(#tela)" fill-opacity=".93"/><path d="${p}" fill="none" stroke="${col.luz}" stroke-opacity=".35" stroke-width=".15"/>${pl}`;
+}
+/* ---------- defs ---------- */
+function defs(){
+  const col=P.colores[colorI];
+  return`<defs>
+  <linearGradient id="piel" x1="0" x2="1"><stop offset="0" stop-color="#b47652"/><stop offset=".3" stop-color="#d9a17c"/><stop offset=".55" stop-color="#e6b18d"/><stop offset="1" stop-color="#ad6f4c"/></linearGradient>
+  <linearGradient id="pelo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c110c"/><stop offset=".45" stop-color="#3a241a"/><stop offset=".55" stop-color="#4b3022"/><stop offset="1" stop-color="#1a100b"/></linearGradient>
+  <linearGradient id="tela" x1="0" x2="1"><stop offset="0" stop-color="${col.som}"/><stop offset=".35" stop-color="${col.tela}"/><stop offset=".6" stop-color="${col.luz}"/><stop offset="1" stop-color="${col.som}"/></linearGradient>
+  <linearGradient id="sombraLat" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <pattern id="tul" width=".45" height=".45" patternUnits="userSpaceOnUse"><path d="M0 0L.45 .45M.45 0L0 .45" stroke="#000" stroke-width=".035" stroke-opacity=".55"/></pattern>
+  <pattern id="encaje" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+    <rect width="5" height="5" fill="#000" fill-opacity=".18"/><rect width="5" height="5" fill="url(#tul)"/>
+    <g fill="#000" fill-opacity=".88">
+      <g transform="translate(1.3 1.3)">${[0,72,144,216,288].map(r=>`<ellipse rx=".42" ry=".2" cx=".38" transform="rotate(${r})"/>`).join("")}<circle r=".16" fill="#1d1717"/></g>
+      <g transform="translate(3.7 3.6) scale(.75)">${[0,60,120,180,240,300].map(r=>`<ellipse rx=".42" ry=".17" cx=".38" transform="rotate(${r})"/>`).join("")}<circle r=".15" fill="#1d1717"/></g>
+      <path d="M1.9 1.6C2.6 1.9 2.8 2.6 3.2 3.1M.6 2C.3 2.7.7 3.4.4 4.1M4 2.9C4.3 2.2 4.1 1.4 4.6.9" stroke="#000" stroke-width=".1" fill="none"/>
+      <path d="M2.4 2.1q.35-.45.6 0q-.3.4-.6 0ZM.55 3.1q.4-.3.55.15q-.4.25-.55-.15ZM4.25 1.8q.15-.5.55-.3q-.15.45-.55.3Z"/>
+      <circle cx="3" cy=".6" r=".12"/><circle cx="3.35" cy=".9" r=".09"/><circle cx="1.6" cy="4.3" r=".11"/><circle cx="2.1" cy="4.6" r=".08"/><circle cx="4.6" cy="4.5" r=".1"/>
+    </g>
+  </pattern>
+  <radialGradient id="pedestal" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#e2e2e4"/><stop offset="1" stop-color="#a9a9ad"/></radialGradient>
+  <linearGradient id="canto" x1="0" x2="1"><stop offset="0" stop-color="#8f8f93"/><stop offset=".5" stop-color="#c3c3c6"/><stop offset="1" stop-color="#8a8a8e"/></linearGradient>
+  <radialGradient id="sombra"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>`;
+}
+
+/* ---------- dibujo ---------- */
+function leer(){const g=id=>parseFloat($(id).value);return{busto:g("busto"),cintura:g("cintura"),cadera:g("cadera"),altura:g("altura")}}
+const valido=m=>m.busto>=60&&m.busto<=140&&m.cintura>=45&&m.cintura<=130&&m.cadera>=70&&m.cadera<=150&&m.altura>=140&&m.altura<=195;
+
+function dibujar(){
+  const m=medidas;
+  const comodo=$("c-comodo").checked,rec=recomendar(m,comodo),t=talleVer||TS[rec.i];
+  const c=cuerpo(m),piel=`fill="url(#piel)"`;
+  const ped=`<ellipse cx="${CX}" cy="${PISO+6}" rx="34" ry="5.5" fill="url(#canto)"/><rect x="${CX-34}" y="${PISO}" width="68" height="6" fill="url(#canto)"/><ellipse cx="${CX}" cy="${PISO}" rx="34" ry="5.5" fill="url(#pedestal)"/><ellipse cx="${CX}" cy="${PISO}" rx="9" ry="1.6" fill="url(#sombra)"/>`;
+  let body;
+  if(vista==="perfil"){
+    const Y=c.Y,H=c.H,w=.021*H;
+    const br=suave([[CX-.4,Y.hombro+.4],[CX+w*.9,Y.hombro+2],[CX+w*.7,Y.cintura-1.2],[CX+w*.9,Y.cadera],[CX+w*.6,Y.cadera+.065*H],[CX-w*.2,Y.cadera+.07*H],[CX-w*.3,Y.cadera],[CX-w*.7,Y.cintura-1.2],[CX-w*1.1,Y.hombro+2]],true);
+    body={base:`<path d="${suave(perfil(c),true)}" ${piel}/>`,sobre:`<path d="${br}" ${piel}/>`};
+  }else{
+    body={base:`<path d="${brazo(c,-1)}" ${piel}/><path d="${brazo(c,1)}" ${piel}/><path d="${suave(esp(torsoFrente(c)).slice(0),true)}" ${piel}/>`,sobre:""};
+    if(vista==="espalda")body.base+=`<path d="M${CX} ${c.Y.cuello+1.5} L${CX} ${c.Y.axila}" stroke="#a5694a" stroke-width=".2" opacity=".6"/>`;
+    else body.base+=`<path d="M${CX-1} ${c.Y.hombro+1.6} Q${CX-c.hom*.2} ${c.Y.hombro+.9} ${CX-c.hom*.38} ${c.Y.hombro+1.1} M${CX+1} ${c.Y.hombro+1.6} Q${CX+c.hom*.2} ${c.Y.hombro+.9} ${CX+c.hom*.38} ${c.Y.hombro+1.1}" stroke="#a5684a" stroke-width=".22" fill="none" opacity=".7"/><path d="M${CX-.06*c.H} ${c.Y.rodilla} q1.2 .9 2.4 0 M${CX+.06*c.H-2.4} ${c.Y.rodilla} q1.2 .9 2.4 0" stroke="#a5684a" stroke-width=".2" fill="none" opacity=".55"/>`;
+  }
+  const v=vestido(c,m,t,vista);
+  /* largo, a la izquierda */
+  const xl=CX-Math.max(c.hW,c.bW)*.5-7;
+  const yt=P.desde==="axila"?c.Y.axila:c.Y.hombro;
+  const largo=!P.largo?"":`<g font-family="Inter,sans-serif"><line x1="${xl}" y1="${yt}" x2="${xl}" y2="${v.ruedo}" stroke="#fff" stroke-width=".22"/><line x1="${xl-.8}" y1="${yt}" x2="${xl+.8}" y2="${yt}" stroke="#fff" stroke-width=".22"/><line x1="${xl-.8}" y1="${v.ruedo}" x2="${xl+.8}" y2="${v.ruedo}" stroke="#fff" stroke-width=".22"/><text x="${xl-1.4}" y="${(yt+v.ruedo)/2+.8}" font-size="2.4" fill="#fff" text-anchor="end">${P.largo?P.largo[t]:""} cm</text><text x="${xl-1.4}" y="${(yt+v.ruedo)/2+3.6}" font-size="1.9" fill="#f2f2f2" text-anchor="end">largo</text></g>`;
+  const s=$("svg");
+  const cab=cabeza(c);
+  s.innerHTML=defs()+`<ellipse cx="${CX}" cy="62" rx="44" ry="58" fill="#fff" opacity=".06"/>`+ped+`<g>${cab.atras}${body.base}${v.svg}${body.sobre}${v.sobre||""}${cab.cara}${cab.frente}${manos(c)}</g>`+largo;
+  /* panel */
+  const zonas=MED.map(([k,l])=>Object.assign({k,l},calce(k,m[k],t)));
+  $("calce").innerHTML=zonas.map(z=>`<div><i style="background:${z.col}"></i>${z.l} · <b>${z.c}</b><small>${z.d}</small></div>`).join("");
+  const dif=Math.round((c.Y.rodilla-v.ruedo)/c.e);
+  $("r1").innerHTML=`Talle recomendado: <b>${TS[rec.i]}</b>. ${rec.txt}`+(t!==TS[rec.i]?` Estás viendo el <b>${t}</b>.`:"");
+  const alPiso=P.largo&&yt+P.largo[t]*c.e>=c.Y.tobillo;
+  $("r2").textContent=!P.largo?"Largo midi con ruedo asimétrico.":`Largo en ${t}: ${P.largo[t]} cm desde ${P.desde==="axila"?"el escote":"el hombro"}. `+(alPiso?"Llega al piso: está pensado para usar con tacos.":Math.abs(dif)<=2?"Te llega a la rodilla.":dif>0?`Queda ${dif} cm arriba de la rodilla.`:`Queda ${-dif} cm debajo de la rodilla.`);
+  document.querySelectorAll("#talles button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.t===t);b.classList.toggle("rec",b.dataset.t===TS[rec.i])});
+}
+/* miniatura del vestido en el panel */
+function mini(){
+  if(!$("mini"))return;
+  const m={busto:88,cintura:68,cadera:96,altura:150},c=cuerpo(m),guardo=vista;vista="frente";
+  const v=vestido(c,m,"M","frente");vista=guardo;
+  const y0=c.Y.hombro-2,y1=v.ruedo+2,h=y1-y0;
+  $("mini").setAttribute("viewBox",`${CX-h*0.43} ${y0} ${h*0.86} ${h}`);
+  $("mini").innerHTML=defs().replace(/id="(tela|encaje|cv|pelo|piel)"/g,'id="m$1"')+v.svg.replace(/url\(#(tela|encaje|cv)\)/g,"url(#m$1)").replace('id="cv"','id="mcv"');
+}
+
+/* ---------- controles ---------- */
+function pintarColores(){$("colores").innerHTML=P.colores.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===colorI}" aria-label="${c.n}" title="${c.n}"><i style="background:${c.tela}"></i></button>`).join("");$("nombre").textContent=P.nombre}
+pintarColores();
+if($("prendas"))$("prendas").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;P=PRENDAS[b.dataset.p];colorI=0;document.querySelectorAll("#prendas button").forEach(x=>x.setAttribute("aria-pressed",x===b));pintarColores();dibujar()});
+$("talles").innerHTML=TS.map(t=>`<button type="button" data-t="${t}" aria-pressed="false">${t}</button>`).join("");
+$("colores").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;colorI=+b.dataset.c;document.querySelectorAll("#colores button").forEach(x=>x.setAttribute("aria-pressed",x===b));mini();dibujar()});
+$("talles").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;talleVer=b.dataset.t===TS[recomendar(medidas,$("c-comodo").checked).i]?null:b.dataset.t;dibujar()});
+function aplicar(){const m=leer();if(!valido(m)){$("r1").textContent="Revisá las medidas: busto 60–140, cintura 45–130, cadera 70–150 y altura 140–195 cm.";$("r2").textContent="";return}medidas=m;talleVer=null;dibujar()}
+$("f").addEventListener("input",aplicar);
+$("f").addEventListener("submit",e=>{e.preventDefault();aplicar();$("svg").scrollIntoView({behavior:"smooth",block:"center"})});
+const VS=["frente","perfil","espalda"];
+function ponerVista(v){
+  if(v===vista)return;vista=v;
+  document.querySelectorAll(".vistas button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  const s=$("svg");s.classList.add("fade");setTimeout(()=>{dibujar();s.classList.remove("fade")},170);
+}
+document.querySelector(".vistas").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)ponerVista(b.dataset.v)});
+let x0=null;
+$("svg").addEventListener("pointerdown",e=>{x0=e.clientX});
+addEventListener("pointerup",e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<40)return;const i=VS.indexOf(vista);ponerVista(VS[(i+(dx<0?1:2))%3])});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const i=VS.indexOf(vista);if(e.key==="ArrowRight")ponerVista(VS[(i+1)%3]);if(e.key==="ArrowLeft")ponerVista(VS[(i+2)%3])});
+medidas=leer();mini();dibujar();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

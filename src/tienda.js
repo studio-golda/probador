@@ -93,7 +93,16 @@ function engancharBoton(){
   const b=document.querySelector(".gt-btn");if(!b)return false;if(b.getAttribute("data-gp"))return true;
   const n=b.cloneNode(true);n.setAttribute("data-gp","1");b.parentNode.replaceChild(n,b);n.addEventListener("click",abrir);return true;
 }
-if(!engancharBoton()){let i=0;const iv=setInterval(()=>{if(engancharBoton()||++i>40)clearInterval(iv)},400)}
+/* si la página no tiene el botón "¿Cuál es mi talle?" (productos sin guía de talles cargada), lo agrega el probador */
+function crearBoton(){
+  if(document.querySelector(".gt-btn"))return engancharBoton();
+  const form=document.querySelector("#product_form,.js-product-form");if(!form)return false;
+  const b=document.createElement("button");b.type="button";b.className="gt-btn";b.setAttribute("data-gp","1");b.textContent="¿Cuál es mi talle?";b.addEventListener("click",abrir);
+  const v=form.querySelector(".js-product-variants");if(v)v.after(b);else form.prepend(b);
+  setTimeout(()=>document.querySelectorAll(".gt-btn:not([data-gp])").forEach(x=>x.remove()),8000);
+  return true;
+}
+if(!engancharBoton()){let i=0;const iv=setInterval(()=>{if(engancharBoton())clearInterval(iv);else if(++i>15){clearInterval(iv);crearBoton()}},400)}
 {const q=new URLSearchParams(location.search),qt=q.get("gp_talle"),qc=q.get("gp_color");
  if(qt||qc){let i=0;const iv=setInterval(()=>{if(document.querySelector(".js-insta-variant,.js-variation-option")||++i>30){clearInterval(iv);if(qc)variante(qc);if(qt)variante(qt)}},300)}}
 

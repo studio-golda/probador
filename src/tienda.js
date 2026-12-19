@@ -48,7 +48,30 @@ const RUTAS=[
  {re:/\/productos\/vestido-tejido/,p:"pampita"},
  {re:/\/productos\/vestido-sabrina-umlbp/,p:"sabrina"},
  {re:/\/productos\/vestido-shoulder-copia-tjcu0/,p:"shoulder"},
- {re:/\/productos\/dress-wine-6m7vt/,p:"wine"}
+ {re:/\/productos\/dress-wine-6m7vt/,p:"wine"},
+ {re:/\/productos\/corset-moon/,p:"moon"},
+ {re:/\/productos\/corset-basic/,p:"basic"},
+ {re:/\/productos\/corset-combat/,p:"combat"},
+ {re:/\/productos\/corset-red1/,p:"corsetred"},
+ {re:/\/productos\/corset-ranger/,p:"ranger"},
+ {re:/\/productos\/corset-urban/,p:"urban"},
+ {re:/\/productos\/corset-mug/,p:"corsetmug"},
+ {re:/\/productos\/corset-rose-ilwiw/,p:"corsetrose"},
+ {re:/\/productos\/corset-vivia-1kajs/,p:"vivia"},
+ {re:/\/productos\/top-corset-carol/,p:"carol"},
+ {re:/\/productos\/top-fria-62kbu/,p:"fria"},
+ {re:/\/productos\/reme-soho-13khy/,p:"topsoho"},
+ {re:/\/productos\/remera-hook-1ak0z/,p:"tophook"},
+ {re:/\/productos\/remera-dolmen-oz8xn/,p:"remeradolmen"},
+ {re:/\/productos\/remera-sexty-1b3px/,p:"musculosasexty"},
+ {re:/\/productos\/remera-suip-kch4l/,p:"remerasuip"},
+ {re:/\/productos\/set-mugly-8qq2z/,p:"setmugly"},
+ {re:/\/productos\/set-rose(\/|$)/,p:"setrose"},
+ {re:/\/productos\/set-soho-rkj12/,p:"setsoho"},
+ {re:/\/productos\/set-so-sex-1bi6s/,p:"setsosex"},
+ {re:/\/productos\/set-torera-1jgzd/,p:"torera"},
+ {re:/\/productos\/set-shiny-golden/,p:"shiny"},
+ {re:/\/productos\/mini-lazo/,p:"minilazo"}
 ];
 const RUTA_PATH=location.pathname;
 const R=RUTAS.filter(r=>r.re.test(RUTA_PATH)).pop();
@@ -91,7 +114,7 @@ document.body.appendChild(caja);
 let elegido={t:"M",c:""};
 const dibujarPrenda=dibujar;
 dibujar=function(){dibujarPrenda();const t=talleVer||TS[recomendar(medidas,$("c-comodo").checked).i];elegido={t,c:P.colores[colorI].n};$("elegir").textContent="Elegir talle "+t+" · "+elegido.c};
-function pintarColores(){$("colores").innerHTML=P.colores.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===colorI}" aria-label="${c.n}" title="${c.n}"><i style="background:${c.muestra||c.tela}"></i></button>`).join("");$("nombre").textContent=P.nombre;const ci=$("cintura");if(ci)ci.parentElement.parentElement.style.display=P.medidas&&!P.medidas.includes("cintura")?"none":""}
+function pintarColores(){$("colores").innerHTML=P.colores.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===colorI}" aria-label="${c.n}" title="${c.n}"><i style="background:${c.muestra||c.tela}"></i></button>`).join("");$("nombre").textContent=P.nombre;["busto","cintura","cadera"].forEach(k=>{const el=$(k);if(el)el.parentElement.parentElement.style.display=P.medidas&&!P.medidas.includes(k)?"none":""})}
 pintarColores();
 $("talles").innerHTML=TS.map(t=>`<button type="button" data-t="${t}" aria-pressed="false">${t}</button>`).join("");
 $("colores").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;colorI=+b.dataset.c;document.querySelectorAll("#gp-colores button").forEach(x=>x.setAttribute("aria-pressed",x===b));dibujar()});

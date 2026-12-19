@@ -197,6 +197,8 @@ Object.assign(PRENDAS,{
 });
 
 const GUIA_BUSTO={S:{busto:[85,90]},M:{busto:[90,95]},L:{busto:[100,105]}};
+/* corsets con guía completa: 95 cm de busto ya es M (pedido de Golda) */
+const GUIA_CORSET={S:{busto:[85,94.5],cintura:[65,75],cadera:[85,95]},M:{busto:[95,100],cintura:[75,85],cadera:[95,100]},L:{busto:[100,110],cintura:[85,95],cadera:[100,110]}};
 const LARGO_TOP={S:150,M:150,L:150,"Único":150};
 const C_NUDE={n:"Nude",tela:"#d6b39a",luz:"#e9cfbb",som:"#a8866d"},C_CHOC={n:"Chocolate",tela:"#6b4032",luz:"#8c5c4b",som:"#3e231a"},C_MARR={n:"Marrón",tela:"#7d4c42",luz:"#a06e62",som:"#4a2923"};
 const SOLO_BUSTO=["busto"];
@@ -207,10 +209,10 @@ Object.assign(PRENDAS,{
  combat:{nombre:"Corset Combat",modelo:"combat",ts:["Único"],guia:{"Único":{busto:[70,110]}},medidas:SOLO_BUSTO,unico:()=>"Talle único: la espalda trenzada se regula para bustos de 70 a 110 cm.",largoDib:LARGO_TOP,colores:[{...C_NEG,tela:"#1b1a1a",luz:"#4a4747"}],texto:"Corset con ballenas y terminación en punta. Se muestra con un pantalón negro de base, que no está incluido."},
  corsetred:{nombre:"Corset Red",modelo:"corsetred",guia:GUIA_BUSTO,medidas:SOLO_BUSTO,largoDib:LARGO_TOP,colores:[C_NEG,C_BLA],texto:"Corset elastizado con copas, breteles y espalda trenzada. El talle se calcula con el busto. Se muestra con un pantalón negro de base, que no está incluido."},
  ranger:{nombre:"Corset Ranger",modelo:"ranger",guia:GUIA_BUSTO,medidas:SOLO_BUSTO,largoDib:LARGO_TOP,colores:[C_NEG,C_BLA],texto:"Corset de crepe con recortes laterales de microtul. El talle se calcula con el busto. Se muestra con un pantalón negro de base, que no está incluido."},
- urban:{nombre:"Corset Urban",modelo:"urban",guia:GUIA_CAMI,largoDib:LARGO_TOP,colores:[C_NEG,C_BLA],texto:"Corset con encaje en el busto y transparencias laterales. Se muestra con un pantalón negro de base, que no está incluido."},
- corsetmug:{nombre:"Corset Mug",modelo:"corsetmug",guia:GUIA_CAMI,largoDib:LARGO_TOP,colores:[C_NEG,C_BLA],texto:"Corset de crepe con transparencias de microtul. Se muestra con un pantalón negro de base, que no está incluido."},
- corsetrose:{nombre:"Corset Rose",modelo:"corsetrose",guia:GUIA_CAMI,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset de encaje con breteles finos y ballenas flexibles. Se muestra con un pantalón negro de base, que no está incluido."},
- vivia:{nombre:"Corset Vivia",modelo:"vivia",guia:GUIA_CAMI,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset largo con breteles finos y copas con ribete de encaje. Se muestra con un pantalón negro de base, que no está incluido."},
+ urban:{nombre:"Corset Urban",modelo:"urban",guia:GUIA_CORSET,largoDib:LARGO_TOP,colores:[C_NEG,C_BLA],texto:"Corset con encaje en el busto y transparencias laterales. Se muestra con un pantalón negro de base, que no está incluido."},
+ corsetmug:{nombre:"Corset Mug",modelo:"corsetmug",guia:GUIA_CORSET,largoDib:LARGO_TOP,colores:[C_NEG,C_BLA],texto:"Corset de crepe con transparencias de microtul. Se muestra con un pantalón negro de base, que no está incluido."},
+ corsetrose:{nombre:"Corset Rose",modelo:"corsetrose",guia:GUIA_CORSET,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset de encaje con breteles finos y ballenas flexibles. Se muestra con un pantalón negro de base, que no está incluido."},
+ vivia:{nombre:"Corset Vivia",modelo:"vivia",guia:GUIA_CORSET,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset largo con breteles finos y copas con ribete de encaje. Se muestra con un pantalón negro de base, que no está incluido."},
  carol:{nombre:"Top Corset Carol",modelo:"carol",guia:GUIA_BUSTO,medidas:SOLO_BUSTO,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Top corto con copas de encaje y espalda trenzada. El talle se calcula con el busto. Se muestra con un pantalón negro de base, que no está incluido."},
  fria:{nombre:"Top Fria",modelo:"fria",guia:GUIA_CAMI,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Top halter cruzado al cuello, con espalda descubierta. Se muestra con un pantalón negro de base, que no está incluido."},
  topsoho:{nombre:"Top Soho",modelo:"topsoho",largoDib:LARGO_TOP,colores:[C_NEG],texto:"Musculosa corta de encaje con escote en V. Se muestra con un pantalón negro de base, que no está incluido."},
@@ -218,8 +220,8 @@ Object.assign(PRENDAS,{
  remeradolmen:{nombre:"Remera Dolmen",modelo:"remeradolmen",ts:["S","M"],largoDib:LARGO_TOP,colores:[C_NEG],texto:"Remera de mangas largas con encaje en puños y ruedo. Se muestra con un pantalón negro de base, que no está incluido."},
  musculosasexty:{nombre:"Musculosa Sexty",modelo:"musculosasexty",largoDib:LARGO_TOP,colores:[C_CHOC,C_NUDE,C_NEG],texto:"Musculosa con corpiño de encaje y drapeado. Se muestra con un pantalón negro de base, que no está incluido."},
  remerasuip:{nombre:"Remera Suip",modelo:"remerasuip",guia:GUIA_2,ts:["S","M"],largoDib:LARGO_TOP,colores:[C_NUDE,C_NEG,C_MARR],texto:"Remera de cuello alto y mangas cortas, drapeada. Se muestra con un pantalón negro de base, que no está incluido."},
- setmugly:{nombre:"Set Mugly",modelo:"setmugly",guia:GUIA_CAMI,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset Mug con pollera Mini Lazo."},
- setrose:{nombre:"Set Rose",modelo:"setrose",largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset de encaje con falda corta de encaje y volado."},
+ setmugly:{nombre:"Set Mugly",modelo:"setmugly",guia:GUIA_CORSET,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset Mug con pollera Mini Lazo."},
+ setrose:{nombre:"Set Rose",modelo:"setrose",guia:GUIA_CORSET,largoDib:LARGO_TOP,colores:[C_NEG],texto:"Corset de encaje con falda corta de encaje y volado."},
  setsoho:{nombre:"Set Soho",modelo:"setsoho",largoDib:LARGO_TOP,colores:[C_NEG],texto:"Top de encaje con escote en V y pollera mini tiro bajo."},
  setsosex:{nombre:"Set So Sex",modelo:"setsosex",largoDib:LARGO_TOP,colores:[C_NEG],texto:"Top Sexty con pollera Soho."},
  torera:{nombre:"Set Torera",modelo:"torera",largoDib:LARGO_TOP,colores:[C_NEG],texto:"Top strapless y pollera mini, con torera de encaje de mangas largas."},

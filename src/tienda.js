@@ -32,7 +32,23 @@ const RUTAS=[
  {re:/\/productos\/vestido-con-capita-lace-largo-copia-1xu4y/,p:"lacecorto"},
  {re:/\/productos\/vestido-svl-15vki/,p:"svl"},
  {re:/\/productos\/vestido-eclipse-1vf1c/,p:"eclipse"},
- {re:/\/productos\/dress-emi/,p:"emilia"}
+ {re:/\/productos\/dress-emi/,p:"emilia"},
+ {re:/\/productos\/dress-fire/,p:"fire"},
+ {re:/\/productos\/dress-frunce-largo/,p:"frunce"},
+ {re:/\/productos\/dress-hook-on9sw/,p:"hook"},
+ {re:/\/productos\/dress-cami-corto-negro-blanco-rojo-piel/,p:"iconic"},
+ {re:/\/productos\/dress-cami-largo-blanco-negro-rojo/,p:"iconiclargo"},
+ {re:/\/productos\/dress-cami-animal-print-corto/,p:"iconicanimal"},
+ {re:/\/productos\/dress-cami-animal-print-largo/,p:"camianimallargo"},
+ {re:/\/productos\/dress-animal-short1/,p:"animalencaje"},
+ {re:/\/productos\/dress-lazo/,p:"lazo"},
+ {re:/\/productos\/dress-mirage-largo/,p:"mirage"},
+ {re:/\/productos\/vestido-mist-white-sfq3r/,p:"mist"},
+ {re:/\/productos\/vestido-muse/,p:"muse"},
+ {re:/\/productos\/vestido-tejido/,p:"pampita"},
+ {re:/\/productos\/vestido-sabrina-umlbp/,p:"sabrina"},
+ {re:/\/productos\/vestido-shoulder-copia-tjcu0/,p:"shoulder"},
+ {re:/\/productos\/dress-wine-6m7vt/,p:"wine"}
 ];
 const RUTA_PATH=location.pathname;
 const R=RUTAS.filter(r=>r.re.test(RUTA_PATH)).pop();
@@ -69,7 +85,7 @@ document.body.appendChild(caja);
 
 /* color inicial: el del producto que se está mirando */
 {const t=COLOR_DEF||[].slice.call(document.querySelectorAll(".js-variation-option")).map(s=>s.value).find(v=>P.colores.some(c=>c.n.toUpperCase()===String(v).toUpperCase()));
- const i=P.colores.findIndex(c=>c.n.toUpperCase()===String(t).toUpperCase());colorI=i<0?0:i}
+ const i=P.colores.findIndex(c=>(c.sel||[c.n]).some(x=>x.toUpperCase()===String(t).toUpperCase()));colorI=i<0?0:i}
 
 /* ---------- controles ---------- */
 let elegido={t:"M",c:""};
@@ -110,7 +126,11 @@ let x0=null;
 $("svg").addEventListener("pointerdown",e=>{x0=e.clientX});
 addEventListener("pointerup",e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<40)return;const i=VS.indexOf(vista);ponerVista(VS[(i+(dx<0?1:2))%3])});
 addEventListener("keydown",e=>{if(caja.hidden)return;if(e.key==="Escape"){cerrar();return}if(e.target.tagName==="INPUT")return;const i=VS.indexOf(vista);if(e.key==="ArrowRight")ponerVista(VS[(i+1)%3]);if(e.key==="ArrowLeft")ponerVista(VS[(i+2)%3])});
-$("elegir").addEventListener("click",()=>{const u=URLS[elegido.c];if(!u||u.some(x=>location.pathname.indexOf(x)>=0)){variante(elegido.c);variante(elegido.t);cerrar()}else location.href=u[0]+"?gp_talle="+elegido.t+"&gp_color="+encodeURIComponent(elegido.c)});
+/* en la tienda: el color puede ser una combinación (ej. Negro + Largo) y el talle puede llamarse distinto (ej. S = 1) */
+const talleTienda=t=>(P.vt&&P.vt[t])||t;
+$("elegir").addEventListener("click",()=>{const col=P.colores[colorI],sel=col.sel||[col.n],tt=talleTienda(elegido.t),u=URLS[elegido.c];
+  if(!u||u.some(x=>location.pathname.indexOf(x)>=0)){sel.forEach(variante);if(tt!=="Único")variante(tt);cerrar()}
+  else location.href=u[0]+"?gp_talle="+encodeURIComponent(tt)+"&gp_color="+encodeURIComponent(sel[0])});
 caja.querySelector(".gp-x").addEventListener("click",cerrar);
 medidas=leer();dibujar();
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Probador virtual · Vestido Sexty · Studio Golda</title>
+<title>Probador virtual · Studio Golda</title>
 <meta name="claude:search" content="Probador virtual de un vestido: un maniquí con tono de piel sobre un pedestal, en un estudio gris, cambia sus proporciones según el busto, la cintura, la cadera y la altura que carga la clienta, con el vestido fruncido encima. Muestra el talle recomendado, el largo y cómo calza en cada zona, de frente, perfil y espalda, con un panel de vidrio para elegir color y talle. También: probador 3D, maniquí virtual, size finder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -73,7 +73,14 @@ h1{font-weight:400;font-size:22px;text-align:center;margin:4px 0 14px;letter-spa
 .med label{display:block;font-size:12px;color:var(--soft);margin-bottom:4px}
 .med div{position:relative}
 .med input{width:100%;border:0;border-radius:12px;background:rgba(255,255,255,.65);padding:11px 36px 11px 12px;font-size:16px;min-height:46px}
-.med span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--soft);pointer-events:none}
+.med span{position:absolute;right:46px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--soft);pointer-events:none}
+.med input{padding-right:74px;-moz-appearance:textfield;appearance:textfield}
+.med input::-webkit-outer-spin-button,.med input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.med .flechas{position:absolute;right:4px;top:4px;bottom:4px;display:flex;flex-direction:column;gap:2px;width:36px}
+.flechas button{flex:1;border:0;border-radius:8px;background:rgba(43,42,42,.1);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.flechas button:hover{background:rgba(43,42,42,.2)}
+.flechas button:active{background:#2b2a2a;color:#fff}
+.flechas svg{width:12px;height:12px}
 .cal{display:flex;background:rgba(255,255,255,.45);border-radius:99px;padding:4px;margin:12px 0}
 .cal label{flex:1;text-align:center;padding:9px 6px;border-radius:99px;font-size:13px;cursor:pointer;min-height:40px}
 .cal label:has(input:checked){background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -81,11 +88,19 @@ h1{font-weight:400;font-size:22px;text-align:center;margin:4px 0 14px;letter-spa
 .probar{width:100%;border:0;border-radius:99px;background:#2b2a2a;color:#fff;padding:15px;font-size:16px;cursor:pointer;min-height:52px}
 .res{margin-top:16px;font-size:14px}
 .res b{font-weight:500}
+#r1:empty{display:none}
+#r1{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px;margin:0 0 10px;padding:16px 18px;border-radius:22px;background:#2b2a2a;color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+#r1 .rec-l{grid-column:2;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d9d6d2}
+#r1 .rec-t{grid-row:1/span 3;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#fff;color:#1d1c1c;font-size:38px;font-weight:600;line-height:1;box-shadow:0 0 0 4px rgba(95,156,116,.9);animation:recPop .45s ease}
+#r1 .rec-n{grid-column:2;font-size:20px;font-weight:500;line-height:1.2}
+#r1 .rec-x{grid-column:2;font-size:13px;line-height:1.35;color:#e9e6e2}
+#r1 .rec-x b{color:#fff}
+@keyframes recPop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .res p{margin:6px 0}
 .nota{font-size:12px;color:var(--soft);margin:8px 0 0}
 </style>
 <div class="panel">
-  <div class="prendas" id="prendas" role="group" aria-label="Prenda"><button type="button" data-p="sexty" aria-pressed="true">Sexty</button><button type="button" data-p="grey" aria-pressed="false">Grey</button><button type="button" data-p="nudos" aria-pressed="false">Nudos</button><button type="button" data-p="dolmen" aria-pressed="false">Dolmen</button><button type="button" data-p="hada" aria-pressed="false">Hada</button><button type="button" data-p="kyle" aria-pressed="false">Kyle</button><button type="button" data-p="chez" aria-pressed="false">Chez</button><button type="button" data-p="text" aria-pressed="false">Text</button><button type="button" data-p="fort" aria-pressed="false">Fort</button><button type="button" data-p="fortcorto" aria-pressed="false">Fort Corto</button><button type="button" data-p="fun" aria-pressed="false">Fun</button><button type="button" data-p="met" aria-pressed="false">Met</button><button type="button" data-p="tribeca" aria-pressed="false">Tribeca</button><button type="button" data-p="york" aria-pressed="false">York</button><button type="button" data-p="suip" aria-pressed="false">Suip</button><button type="button" data-p="romanticb" aria-pressed="false">Romantic breteles</button><button type="button" data-p="romanticm" aria-pressed="false">Romantic mangas</button><button type="button" data-p="relish" aria-pressed="false">Relish</button><button type="button" data-p="iam" aria-pressed="false">Bikini Iam</button><button type="button" data-p="hoff" aria-pressed="false">Bikini Hoff</button><button type="button" data-p="mug" aria-pressed="false">Entero Mug</button></div>
+  <div class="prendas" id="prendas" role="group" aria-label="Prenda"><button type="button" data-p="sexty" aria-pressed="true">Sexty</button><button type="button" data-p="grey" aria-pressed="false">Grey</button><button type="button" data-p="nudos" aria-pressed="false">Nudos</button><button type="button" data-p="dolmen" aria-pressed="false">Dolmen</button><button type="button" data-p="hada" aria-pressed="false">Hada</button><button type="button" data-p="kyle" aria-pressed="false">Kyle</button><button type="button" data-p="chez" aria-pressed="false">Chez</button><button type="button" data-p="text" aria-pressed="false">Text</button><button type="button" data-p="fort" aria-pressed="false">Fort</button><button type="button" data-p="fortcorto" aria-pressed="false">Fort Corto</button><button type="button" data-p="fun" aria-pressed="false">Fun</button><button type="button" data-p="met" aria-pressed="false">Met</button><button type="button" data-p="tribeca" aria-pressed="false">Tribeca</button><button type="button" data-p="york" aria-pressed="false">York</button><button type="button" data-p="suip" aria-pressed="false">Suip</button><button type="button" data-p="romanticb" aria-pressed="false">Romantic breteles</button><button type="button" data-p="romanticm" aria-pressed="false">Romantic mangas</button><button type="button" data-p="relish" aria-pressed="false">Relish</button><button type="button" data-p="iam" aria-pressed="false">Bikini Iam</button><button type="button" data-p="hoff" aria-pressed="false">Bikini Hoff</button><button type="button" data-p="mug" aria-pressed="false">Entero Mug</button><button type="button" data-p="lacelargo" aria-pressed="false">Lace largo</button><button type="button" data-p="lacecorto" aria-pressed="false">Lace corto</button><button type="button" data-p="svl" aria-pressed="false">SVL</button><button type="button" data-p="eclipse" aria-pressed="false">Eclipse</button><button type="button" data-p="emilia" aria-pressed="false">Emilia</button></div>
   <h1 id="nombre">Vestido Sexty</h1>
   <div class="colores" id="colores" role="group" aria-label="Color"></div>
   <div class="talles" id="talles" role="group" aria-label="Talle"></div>
@@ -147,6 +162,11 @@ const PRENDAS={
   {n:"Celeste",tela:"#7d98a8",luz:"#a7bfcc",som:"#4f6878"},{n:"Gris",tela:"#8f8f93",luz:"#b4b4b8",som:"#5f5f63"},{n:"Marrón",tela:"#6e4434",luz:"#94634f",som:"#3f241a"},{n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"}]},
  hoff:{nombre:"Bikini Hoff",modelo:"hoff",tipo:"bikini",medidas:["busto","cadera"],largoDib:{S:40,M:40,L:40},colores:[{n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"}]},
  mug:{nombre:"Entero Mug",modelo:"mug",desde:"axila",guia:GUIA_L2,largo:{S:138,M:142,L:146},colores:[{n:"Negro",tela:"#1d1b1b",luz:"#3a3636",som:"#080707"}]},
+ lacelargo:{nombre:"Vestido con capita Lace Largo",modelo:"lacelargo",desde:"axila",guia:GUIA_L2,largo:{S:138,M:142,L:146},colores:[{n:"Largo",tela:"#1d1b1b",luz:"#3a3636",som:"#080707"}]},
+ lacecorto:{nombre:"Vestido Lace Corto",modelo:"lacecorto",largo:{S:76,M:80,L:84},colores:[{n:"Corto",tela:"#1d1b1b",luz:"#3a3636",som:"#080707"}]},
+ svl:{nombre:"Vestido SVL",modelo:"svl",largoDib:{S:150,M:150,L:150},colores:[{n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"},{n:"Nude",tela:"#d6b39a",luz:"#e9cfbb",som:"#a8866d"}]},
+ eclipse:{nombre:"Vestido Eclipse",modelo:"eclipse",largoDib:{S:150,M:150,L:150},colores:[{n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b",muestra:"linear-gradient(90deg,#222020 60%,#f1efea 60%)"}]},
+ emilia:{nombre:"Vestido Emilia",modelo:"emilia",desde:"axila",largoDib:{S:150,M:150,L:150},colores:[{n:"Negro",tela:"#222020",luz:"#3a3737",som:"#0c0b0b"}]},
  text:{nombre:"Vestido Text",modelo:"text",guia:GUIA_L2,largoDib:{S:58,M:60,L:62},colores:[{n:"Negro",tela:"#1d1b1b",luz:"#3a3636",som:"#080707",forro:"#d6b59b"}]}};
 let P=PRENDAS.sexty;
 const TS=["S","M","L"],MED=[["busto","Busto"],["cintura","Cintura"],["cadera","Cadera"]];
@@ -222,7 +242,7 @@ function anchoEn(pts,y){
 }
 /* chica ilustrada: pelo largo suelto, cara con rasgos suaves */
 function cabeza(c){
-  const Y=c.Y,H=c.H,rx=.045*H,ry=.06*H,cy=Y.cab,fin=Y.busto+1.5;
+  const Y=c.Y,H=c.H,rx=.047*H,ry=.062*H,cy=Y.cuello-ry*.97,fin=Y.busto+1.5; /* cabeza más chica: proporción de figurín */
   const r={atras:"",cara:"",frente:""};
   if(vista==="perfil"){
     const cx=CX+.4;
@@ -271,8 +291,78 @@ function formaPerfil(c,facil,yF,yE,y1,ajFr,ajEs){const L=perfilLados(c);
   return{F,E,d:suave(F,false)+" L"+fx(E[0][0])+" "+fx(E[0][1])+suave(E,false).replace(/^M[^C]*/,"")+" Q"+fx(CX)+" "+fx(Math.min(yF,yE)-1)+" "+fx(F[0][0])+" "+fx(F[0][1])+"Z"}}
 /* brazo de perfil (el mismo que dibuja el cuerpo) */
 function brazoPerfil(c){const Y=c.Y,H=c.H,w=.021*H;return suave([[CX-.4,Y.hombro+.4],[CX+w*.9,Y.hombro+2],[CX+w*.7,Y.cintura-1.2],[CX+w*.9,Y.cadera],[CX+w*.6,Y.cadera+.065*H],[CX-w*.2,Y.cadera+.07*H],[CX-w*.3,Y.cadera],[CX-w*.7,Y.cintura-1.2],[CX-w*1.1,Y.hombro+2]],true)}
-const ALIAS={iam:"bikini",hoff:"bikini",fortcorto:"fort",romanticb:"romantic",romanticm:"romantic"};
+const ALIAS={lacelargo:"lace",lacecorto:"lace",emilia:"kyle",iam:"bikini",hoff:"bikini",fortcorto:"fort",romanticb:"romantic",romanticm:"romantic"};
 const MODELOS={
+/* Lace: capita de encaje de cuello alto sobre los hombros, cuerpo strapless fruncido; corto con ruedo de encaje o largo con falda de encaje transparente */
+lace(c,m,t,v,o){
+  const {Y,H,col,ruedo,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,largo=P.modelo==="lacelargo",sh=v==="espalda"?-1:1,sep=Math.max(c.hW,c.bW)*.5+.25,aw=.026*H;
+  const top=Y.axila+2.2;
+  const yA=Y.ingle+1,yB=Y.muslo+4; /* borde diagonal del cuerpo en el largo */
+  const fin=largo?Math.max(yA,yB):ruedo-2.4;
+  let forma,capa="",falda="",enc="";
+  if(v==="perfil"){const fp=formaPerfil(c,facil,top,top+.4,largo?(yA+yB)/2:fin);forma=fp.d;
+    capa=`<path d="M${fx(CX-1.8)} ${fx(Y.cuello-1.2)} L${fx(CX+1.8)} ${fx(Y.cuello-1.2)} L${fx(CX+c.bD*.4)} ${fx(Y.axila+1.4)} Q${CX} ${fx(Y.axila+3.2)} ${fx(CX-c.bD*.4)} ${fx(Y.axila+1.4)}Z" fill="url(#piel)"/><path d="M${fx(CX-1.8)} ${fx(Y.cuello-1.2)} L${fx(CX+1.8)} ${fx(Y.cuello-1.2)} L${fx(CX+c.bD*.4)} ${fx(Y.axila+1.4)} Q${CX} ${fx(Y.axila+3.2)} ${fx(CX-c.bD*.4)} ${fx(Y.axila+1.4)}Z" fill="url(#encaje)"/>`;
+    if(largo){const xa=fp.F[fp.F.length-1][0],xb=fp.E[0][0],y0=(yA+yB)/2;falda=`<path d="M${fx(xb)} ${fx(y0)} L${fx(xa)} ${fx(y0)} C${fx(xa+1)} ${fx(Y.rodilla)} ${fx(xa+2.5)} ${fx(PISO-4)} ${fx(xa+3)} ${fx(PISO-.4)} L${fx(xb-3)} ${fx(PISO-.4)} C${fx(xb-2.5)} ${fx(PISO-4)} ${fx(xb-1)} ${fx(Y.rodilla)} ${fx(xb)} ${fx(y0)}Z" fill="${col.tela}" fill-opacity=".25"/>`}}
+  else{
+    const der=[[w(top)*.98,top]].concat(rangoY(top+1.5,fin).map(y=>[w(y),y]));
+    forma=suave(esp(der),false)+` Q${CX} ${fx(top+(v==="frente"?1.2:.4))} ${fx(CX+der[0][0])} ${fx(top)}Z`;
+    if(largo){
+      const yR=sh>0?yB:yA,yL=sh>0?yA:yB;
+      const R=der.filter(([x,y])=>y<=yR+.01).map(([x,y])=>[CX+x,y]),Lf=der.filter(([x,y])=>y<=yL+.01).map(([x,y])=>[CX-x,y]);
+      forma=suave(R,false)+` L${fx(CX+w(yR))} ${fx(yR)} Q${CX} ${fx((yR+yL)/2+1)} ${fx(CX-w(yL))} ${fx(yL)}`+suave(Lf.slice().reverse(),false).replace(/^M[^C]*/,"")+` Q${CX} ${fx(top+(v==="frente"?1.2:.4))} ${fx(R[0][0])} ${fx(R[0][1])}Z`;
+      const wd=y=>w(Math.min(y,Y.rodilla))+(y>Y.rodilla?(y-Y.rodilla)*.15:0);
+      const fd=`M${fx(CX-w(yL))} ${fx(yL-.6)} Q${CX} ${fx((yR+yL)/2+.4)} ${fx(CX+w(yR))} ${fx(yR-.6)} `+rangoY(yR,PISO-.4).map(y=>`L${fx(CX+wd(y))} ${fx(y)}`).join(" ")+` L${fx(CX-wd(PISO-.4))} ${fx(PISO-.4)} `+rangoY(yL,PISO-.4).reverse().map(y=>`L${fx(CX-wd(y))} ${fx(y)}`).join(" ")+"Z";
+      falda=`<path d="${fd}" fill="${col.tela}" fill-opacity=".22"/><path d="${fd}" fill="url(#encaje)"/><path d="${fd}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".12"/>`;
+    }else{
+      const [a1,b1]=[CX-w(ruedo),CX+w(ruedo)];let fe=`M${fx(a1-.3)} ${fx(fin-.3)} L${fx(b1+.3)} ${fx(fin-.3)} L${fx(b1+.3)} ${fx(ruedo)}`;const n=12,ws=(b1-a1+.6)/n;
+      for(let k=n;k>0;k--){const x=a1-.3+k*ws;fe+=` Q${fx(x-ws/2)} ${fx(ruedo+1)} ${fx(x-ws)} ${fx(ruedo)}`}fe+="Z";
+      falda=`<path d="${fe}" fill="${col.tela}" fill-opacity=".3"/><path d="${fe}" fill="url(#encaje)"/>`;
+    }
+    /* capita: cuello alto y cae sobre hombros y brazos, borde festoneado */
+    const yc=Y.axila+2.6;let bc=`M${fx(CX+sep+aw*1.3)} ${fx(Y.axila+1)}`;const n=14;
+    for(let k=1;k<=n;k++){const u=k/n,x=CX+sep+aw*1.3-u*(2*sep+aw*2.6),y=yc+Math.sin(u*Math.PI)*(top-yc+1)-((k%2)?.5:0);bc+=` L${fx(x)} ${fx(y)}`}
+    const cd=`M${fx(CX-2.4)} ${fx(Y.cuello-1.3)} L${fx(CX+2.4)} ${fx(Y.cuello-1.3)} L${fx(CX+2.6)} ${fx(Y.cuello+1)} Q${fx(CX+hs)} ${fx(Y.hombro-.2)} ${fx(CX+sep+aw*1.2)} ${fx(Y.hombro+2.5)} `+bc.slice(1).replace(/^[^L]*/,"L"+fx(CX+sep+aw*1.3)+" "+fx(Y.axila+1)+" ")+` Q${fx(CX-hs)} ${fx(Y.hombro-.2)} ${fx(CX-2.6)} ${fx(Y.cuello+1)}Z`;
+    capa=`<path d="${cd}" fill="url(#piel)" fill-opacity=".0"/><path d="${cd}" fill="${col.tela}" fill-opacity=".18"/><path d="${cd}" fill="url(#encaje)"/><path d="${cd}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".12"/>`;
+  }
+  return{ruedo:largo?PISO-.4:ruedo,svg:falda+`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${fruncido(top,fin,col,1.15,17)}</g>`+capa};
+},
+/* SVL: largo con mangas largas, escote profundo con abertura hasta la cintura y corpiño de encaje */
+svl(c,m,t,v,o){
+  const {Y,H,col,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,ruedo=PISO-.5;
+  const ww=y=>y<=Y.rodilla?w(y):w(Y.rodilla)+(y-Y.rodilla)*.1;
+  const manga=br=>`<path d="${br}" fill="url(#tela)" stroke="${col.som}" stroke-opacity=".6" stroke-width=".15"/>`;
+  let forma,mangas="",sobre="",ab="";
+  if(v==="perfil"){const fp=formaPerfil(c,facil,Y.cuello+.8,Y.cuello+.8,ruedo,y=>y>Y.rodilla?(y-Y.rodilla)*.07:0,y=>y>Y.rodilla?(y-Y.rodilla)*.07:0);forma=fp.d;sobre=manga(brazoPerfil(c))}
+  else{const der=[[2.3,Y.cuello+.9],[2.9,Y.cuello+1.9],[hs*.62,Y.hombro-.05],[hs*.9,Y.hombro+.5],[hs+.3,Y.hombro+2],[w(Y.axila),Y.axila]].concat(rangoY(Y.axila+1.5,ruedo).map(y=>[ww(y),y]));forma=suave(esp(der),false)+"Z";
+    mangas=[-1,1].map(s_=>manga(brazo(c,s_))).join("");
+    if(v==="frente"){const bw=w(Y.busto)*.62,y0=Y.cuello+2.4,y1=Y.cintura+1.5;
+      const d=`M${fx(CX-1.2)} ${fx(y0)} L${fx(CX+1.2)} ${fx(y0)} Q${fx(CX+bw)} ${fx(Y.axila+2)} ${fx(CX+bw*.9)} ${fx(Y.bajo)} Q${fx(CX+bw*.4)} ${fx(Y.cintura-1)} ${CX} ${fx(y1)} Q${fx(CX-bw*.4)} ${fx(Y.cintura-1)} ${fx(CX-bw*.9)} ${fx(Y.bajo)} Q${fx(CX-bw)} ${fx(Y.axila+2)} ${fx(CX-1.2)} ${fx(y0)}Z`;
+      const cop=[-1,1].map(s_=>`<path d="M${fx(CX+s_*.4)} ${fx(Y.bajo)} L${fx(CX+s_*bw*.85)} ${fx(Y.bajo)} Q${fx(CX+s_*bw*.75)} ${fx(Y.busto-1.5)} ${fx(CX+s_*bw*.45)} ${fx(Y.axila+2.2)} Q${fx(CX+s_*bw*.2)} ${fx(Y.busto-1)} ${fx(CX+s_*.4)} ${fx(Y.bajo)}Z" fill="url(#encaje)"/>`).join("");
+      ab=`<path d="${d}" fill="url(#piel)"/><g clip-path="url(#cab)">${cop}</g><clipPath id="cab"><path d="${d}"/></clipPath><path d="${d}" fill="none" stroke="${col.som}" stroke-width=".25"/>`}}
+  let pl="";for(let k=0;k<7;k++){const x=CX+(k-3)*2.6;pl+=`<path d="M${fx(x)} ${fx(Y.cadera+2)} Q${fx(x+(k-3)*.3)} ${fx((Y.cadera+ruedo)/2)} ${fx(x+(k-3)*.8)} ${fx(ruedo-.3)}" stroke="${k%2?col.luz:col.som}" stroke-opacity=".3" stroke-width=".3" fill="none"/>`}
+  return{ruedo,sobre,svg:mangas+`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${pl}</g>`+ab+`<path d="${forma}" fill="none" stroke="${col.som}" stroke-opacity=".6" stroke-width=".2"/>`};
+},
+/* Eclipse: largo sirena negro con cuello halter blanco y faja blanca atada a la cintura con puntas largas */
+eclipse(c,m,t,v,o){
+  const {Y,H,col,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,ruedo=PISO-.4,bl="#f1efea",sh=v==="espalda"?-1:1;
+  const sir=y=>y<=Y.rodilla-2?w(y):w(Y.rodilla-2)+Math.pow((y-Y.rodilla+2)/(ruedo-Y.rodilla+2),1.4)*5;
+  let forma,ext="",faja="";
+  if(v==="perfil"){const fp=formaPerfil(c,facil,Y.axila,Y.axila+1,ruedo,y=>y>Y.rodilla?Math.pow((y-Y.rodilla)/(ruedo-Y.rodilla),1.4)*4:0,y=>y>Y.rodilla?Math.pow((y-Y.rodilla)/(ruedo-Y.rodilla),1.4)*4:0);forma=fp.d;
+    ext=`<path d="M${fx(CX-1)} ${fx(Y.cuello-.4)} L${fx(fp.F[0][0]-.6)} ${fx(fp.F[0][1])}" stroke="${bl}" stroke-width="1.2"/>`;
+    faja=`<path d="M${fx(fp.E[0][0]-.3)} ${fx(Y.cintura-1)} L${fx(fp.F[fp.F.length-1][0])} ${fx(Y.cintura-1)} L${fx(fp.F[fp.F.length-1][0])} ${fx(Y.cintura+1.4)} L${fx(fp.E[0][0]-.3)} ${fx(Y.cintura+1.4)}Z" fill="${bl}"/>`}
+  else{
+    const der=[[2.4,Y.cuello+.6],[3.2,Y.cuello+2.2],[hs*.48,Y.hombro+1.8],[w(Y.axila+1.5)*.98,Y.axila+1.5]].concat(rangoY(Y.axila+3,ruedo).map(y=>[sir(y),y]));
+    forma=v==="frente"?suave(esp(der),false)+"Z":suave(esp(der.slice(3)),false)+` Q${CX} ${fx(Y.cintura)} ${fx(CX+der[3][0])} ${fx(der[3][1])}Z`;
+    ext=`<path d="M${fx(CX-2.6)} ${fx(Y.cuello-.6)} Q${CX} ${fx(Y.cuello+.6)} ${fx(CX+2.6)} ${fx(Y.cuello-.6)} L${fx(CX+2.8)} ${fx(Y.cuello+.9)} Q${CX} ${fx(Y.cuello+2)} ${fx(CX-2.8)} ${fx(Y.cuello+.9)}Z" fill="${bl}" stroke="#bbb" stroke-width=".12"/>`;
+    if(v==="espalda")ext+=`<path d="M${fx(CX-.4)} ${fx(Y.cuello+1)} q-1 4 -.6 9 M${fx(CX+.4)} ${fx(Y.cuello+1)} q1.2 4 .9 8" stroke="${bl}" stroke-width=".7" fill="none"/>`;
+    const wc=w(Y.cintura)+.3,yk=Y.cintura,xk=CX+sh*wc*.55;
+    faja=`<path d="M${fx(CX-wc)} ${fx(yk-1.3)} Q${CX} ${fx(yk-.6)} ${fx(CX+wc)} ${fx(yk-1.3)} L${fx(CX+wc)} ${fx(yk+1.3)} Q${CX} ${fx(yk+2)} ${fx(CX-wc)} ${fx(yk+1.3)}Z" fill="${bl}" stroke="#bbb" stroke-width=".12"/>`;
+    if(v==="frente")faja+=`<path d="M${fx(xk-1.2)} ${fx(yk)} Q${fx(xk)} ${fx(yk-1.8)} ${fx(xk+1.2)} ${fx(yk)} Q${fx(xk)} ${fx(yk+1.8)} ${fx(xk-1.2)} ${fx(yk)}Z" fill="${bl}" stroke="#aaa" stroke-width=".15"/>`+
+      `<path d="M${fx(xk-.6)} ${fx(yk+.6)} C${fx(xk+sh*1)} ${fx(Y.cadera)} ${fx(xk+sh*4)} ${fx(Y.rodilla)} ${fx(xk+sh*6)} ${fx(PISO-6)} L${fx(xk+sh*8.5)} ${fx(PISO-7)} C${fx(xk+sh*6)} ${fx(Y.rodilla-2)} ${fx(xk+sh*3)} ${fx(Y.cadera-1)} ${fx(xk+.8)} ${fx(yk+.4)}Z" fill="${bl}" stroke="#bbb" stroke-width=".12"/>`;
+  }
+  let pl="";for(let k=0;k<7;k++){const x=CX+(k-3)*2.4;pl+=`<path d="M${fx(x)} ${fx(Y.rodilla-2)} Q${fx(x+(k-3)*.5)} ${fx((Y.rodilla+ruedo)/2)} ${fx(x+(k-3)*1.6)} ${fx(ruedo-.3)}" stroke="${k%2?col.luz:col.som}" stroke-opacity=".35" stroke-width=".3" fill="none"/>`}
+  return{ruedo,svg:`<clipPath id="cv"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#tela)"/><g clip-path="url(#cv)">${pl}</g>`+faja+ext};
+},
 /* Bikini triangulito: top con breteles al cuello y tira bajo el busto, bombacha con tiras atadas a los costados; borde de encaje */
 bikini(c,m,t,v,o){
   const {Y,H,col,facil}=o,w=anchoFr(c,facil),hs=c.hom*.5,todoEncaje=P.modelo==="hoff",cin=col.cinta||"#1a1717";
@@ -561,8 +651,8 @@ kyle(c,m,t,v,o){
       const der=[[w(Y.axila+2)*.98,Y.axila+2]].concat(cuerpo);
       const izq=der.slice().reverse().map(([x,y])=>[CX-x,y]);
       forma=suave(der.map(([x,y])=>[CX+x,y]),false)+" L"+fx(izq[0][0])+" "+fx(izq[0][1])+suave(izq,false).replace(/^M[^C]*/,"")+` Q${fx(CX-w(Y.cintura)*.4)} ${fx(Y.cintura+1)} ${CX} ${fx(Y.cintura+3.2)} Q${fx(CX+w(Y.cintura)*.4)} ${fx(Y.cintura+1)} ${fx(CX+der[0][0])} ${fx(der[0][1])}Z`;
-      ext=collar+[-1,1].map(s_=>`<path d="M${fx(CX+s_*2)} ${fx(Y.cuello+1)} Q${fx(CX+s_*1.6)} ${fx(Y.axila+4)} ${fx(CX+s_*.9)} ${fx(Y.cintura+.8)}" stroke="${col.tela}" stroke-width=".8" fill="none"/>`).join("")+
-        `<circle cx="${CX}" cy="${fx(Y.cintura+1.4)}" r="1" fill="none" stroke="#c9a46a" stroke-width=".4"/>`+
+      ext=collar+(P.modelo==="emilia"?[]:[-1,1]).map(s_=>`<path d="M${fx(CX+s_*2)} ${fx(Y.cuello+1)} Q${fx(CX+s_*1.6)} ${fx(Y.axila+4)} ${fx(CX+s_*.9)} ${fx(Y.cintura+.8)}" stroke="${col.tela}" stroke-width=".8" fill="none"/>`).join("")+
+        (P.modelo==="emilia"?"":`<circle cx="${CX}" cy="${fx(Y.cintura+1.4)}" r="1" fill="none" stroke="#c9a46a" stroke-width=".4"/>`)+
         [0,1,2].map(k=>`<path d="M${fx(CX-5+k*.5)} ${fx(Y.cintura+3+k*1.4)} Q${CX} ${fx(Y.cintura+6+k*1.8)} ${fx(CX+5-k*.5)} ${fx(Y.cintura+3+k*1.4)}" stroke="${col.luz}" stroke-opacity=".3" stroke-width=".3" fill="none"/>`).join("");
     }
     for(let k=0;k<6;k++){const x=CX+(k-2.5)*2.4;pl+=`<path d="M${fx(x)} ${fx(Y.cadera+1)} Q${fx(x+(k-2.5)*.4)} ${fx((Y.cadera+ruedo)/2)} ${fx(x+(k-2.5)*.9)} ${fx(ruedo-.3)}" stroke="${k%2?col.luz:col.som}" stroke-opacity="${k%2?.22:.35}" stroke-width=".3" fill="none"/>`}
@@ -824,7 +914,7 @@ function defs(){
   return`<defs>
   <linearGradient id="piel" x1="0" x2="1"><stop offset="0" stop-color="#b47652"/><stop offset=".3" stop-color="#d9a17c"/><stop offset=".55" stop-color="#e6b18d"/><stop offset="1" stop-color="#ad6f4c"/></linearGradient>
   <linearGradient id="pelo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c110c"/><stop offset=".45" stop-color="#3a241a"/><stop offset=".55" stop-color="#4b3022"/><stop offset="1" stop-color="#1a100b"/></linearGradient>
-  <linearGradient id="tela" x1="0" x2="1"><stop offset="0" stop-color="${col.som}"/><stop offset=".35" stop-color="${col.tela}"/><stop offset=".6" stop-color="${col.luz}"/><stop offset="1" stop-color="${col.som}"/></linearGradient>
+  <linearGradient id="tela" x1="0" x2="1"><stop offset="0" stop-color="${col.som}"/><stop offset=".2" stop-color="${col.tela}"/><stop offset=".33" stop-color="${col.luz}"/><stop offset=".45" stop-color="${col.tela}"/><stop offset=".63" stop-color="${col.luz}"/><stop offset=".8" stop-color="${col.tela}"/><stop offset="1" stop-color="${col.som}"/></linearGradient>
   <linearGradient id="sombraLat" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
   <pattern id="tul" width=".45" height=".45" patternUnits="userSpaceOnUse"><path d="M0 0L.45 .45M.45 0L0 .45" stroke="#000" stroke-width=".035" stroke-opacity=".55"/></pattern>
   <pattern id="encaje" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
@@ -840,6 +930,11 @@ function defs(){
   <radialGradient id="pedestal" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#e2e2e4"/><stop offset="1" stop-color="#a9a9ad"/></radialGradient>
   <linearGradient id="canto" x1="0" x2="1"><stop offset="0" stop-color="#8f8f93"/><stop offset=".5" stop-color="#c3c3c6"/><stop offset="1" stop-color="#8a8a8e"/></linearGradient>
   <radialGradient id="sombra"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="luzSom" gradientUnits="userSpaceOnUse" x1="${CX-17}" x2="${CX+17}" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fbf7f3"/><stop offset=".78" stop-color="#ded3ca"/><stop offset="1" stop-color="#b3a69c"/></linearGradient>
+  <linearGradient id="luzBri" gradientUnits="userSpaceOnUse" x1="${CX-17}" x2="${CX+17}" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".22"/><stop offset=".34" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <filter id="fsom" x="-30%" y="-10%" width="160%" height="120%"><feDropShadow dx=".8" dy=".5" stdDeviation=".7" flood-color="#2b2220" flood-opacity=".22"/></filter>
+  <filter id="fblanco"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+  <filter id="fblur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".7"/></filter>
   </defs>`;
 }
 
@@ -869,14 +964,25 @@ function dibujar(){
   const largo=!P.largo?"":`<g font-family="Inter,sans-serif"><line x1="${xl}" y1="${yt}" x2="${xl}" y2="${v.ruedo}" stroke="#fff" stroke-width=".22"/><line x1="${xl-.8}" y1="${yt}" x2="${xl+.8}" y2="${yt}" stroke="#fff" stroke-width=".22"/><line x1="${xl-.8}" y1="${v.ruedo}" x2="${xl+.8}" y2="${v.ruedo}" stroke="#fff" stroke-width=".22"/><text x="${xl-1.4}" y="${(yt+v.ruedo)/2+.8}" font-size="2.4" fill="#fff" text-anchor="end">${P.largo?P.largo[t]:""} cm</text><text x="${xl-1.4}" y="${(yt+v.ruedo)/2+3.6}" font-size="1.9" fill="#f2f2f2" text-anchor="end">largo</text></g>`;
   const s=$("svg");
   const cab=cabeza(c);
-  s.innerHTML=defs()+`<ellipse cx="${CX}" cy="62" rx="44" ry="58" fill="#fff" opacity=".06"/>`+ped+`<g>${cab.atras}${body.base}${v.svg}${body.sobre}${v.sobre||""}${cab.cara}${cab.frente}${manos(c)}</g>`+largo;
+  /* volumen: sombras suaves donde el cuerpo se pliega y luz lateral desde la izquierda, solo sobre la figura */
+  const YY=c.Y,ao=[];
+  if(vista!=="perfil"){
+    if(vista==="frente")ao.push(`<ellipse cx="${CX}" cy="${YY.cuello+.4}" rx="2.3" ry=".9" opacity=".45"/>`,...[-1,1].map(s_=>`<ellipse cx="${CX+s_*c.bW*.24}" cy="${YY.bajo+.3}" rx="${c.bW*.2}" ry=".9" opacity=".3"/>`));
+    ao.push(...[-1,1].map(s_=>`<ellipse cx="${CX+s_*c.wW*.48}" cy="${YY.cintura}" rx="1" ry="4.5" opacity=".28"/>`),`<ellipse cx="${CX}" cy="${(YY.ingle+YY.rodilla)/2}" rx=".9" ry="${(YY.rodilla-YY.ingle)/2}" opacity=".35"/>`);
+  }else ao.push(`<ellipse cx="${CX+c.bD*.35}" cy="${YY.bajo+.3}" rx="${c.bD*.25}" ry=".9" opacity=".3"/>`,`<ellipse cx="${CX+1}" cy="${YY.cuello+.4}" rx="1.6" ry=".8" opacity=".4"/>`);
+  const fig=`<g id="fig">${cab.atras}${body.base}${v.svg}${body.sobre}${v.sobre||""}${cab.cara}${cab.frente}${manos(c)}</g>`;
+  s.innerHTML=defs()+`<ellipse cx="${CX}" cy="62" rx="44" ry="58" fill="#fff" opacity=".06"/>`+ped+`<g filter="url(#fsom)">${fig}</g>`+
+    `<mask id="mfig" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="133"><use href="#fig" filter="url(#fblanco)"/></mask>`+
+    `<g mask="url(#mfig)" style="mix-blend-mode:multiply;pointer-events:none"><rect x="0" y="0" width="100" height="${PISO}" fill="url(#luzSom)"/><g fill="#4a3128" filter="url(#fblur)">${ao.join("")}</g></g>`+
+    `<g mask="url(#mfig)" style="mix-blend-mode:screen;pointer-events:none"><rect x="0" y="0" width="100" height="${PISO}" fill="url(#luzBri)"/></g>`+largo;
   /* panel */
   const zonas=MEDS().map(([k,l])=>Object.assign({k,l},calce(k,m[k],t)));
   $("calce").innerHTML=zonas.map(z=>`<div><i style="background:${z.col}"></i>${z.l} · <b>${z.c}</b><small>${z.d}</small></div>`).join("");
   const dif=Math.round((c.Y.rodilla-v.ruedo)/c.e);
-  $("r1").innerHTML=`Talle recomendado: <b>${TS[rec.i]}</b>. ${rec.txt}`+(t!==TS[rec.i]?` Estás viendo el <b>${t}</b>.`:"");
+  const recHtml=`<span class="rec-t">${TS[rec.i]}</span><span class="rec-l">Talle que te recomendamos</span><span class="rec-n">Talle ${TS[rec.i]}</span><span class="rec-x">${rec.txt}`+(t!==TS[rec.i]?` Estás viendo el <b>${t}</b>.`:"")+`</span>`;
+  if($("r1").dataset.rec!==TS[rec.i]+"|"+t+"|"+rec.txt){$("r1").innerHTML=recHtml;$("r1").dataset.rec=TS[rec.i]+"|"+t+"|"+rec.txt}
   if(P.modelo==="york"&&P.colores[colorI].n==="Largo"){$("r2").textContent="Versión Largo: llega al piso.";}else{const alPiso=P.largo&&yt+P.largo[t]*c.e>=c.Y.tobillo;
-  $("r2").textContent=!P.largo?(P.modelo==="tribeca"?"Largo midi con ruedo asimétrico y encaje.":P.modelo==="relish"?"Largo hasta el piso, al cuerpo y con mangas largas.":P.tipo==="bikini"?"Bikini: el talle se calcula con busto (top) y cadera (bombacha).":"Largo midi con ruedo asimétrico."):`Largo en ${t}: ${P.largo[t]} cm desde ${P.desde==="axila"?"el escote":"el hombro"}. `+(alPiso?"Llega al piso: está pensado para usar con tacos.":Math.abs(dif)<=2?"Te llega a la rodilla.":dif>0?`Queda ${dif} cm arriba de la rodilla.`:`Queda ${-dif} cm debajo de la rodilla.`);}
+  $("r2").textContent=!P.largo?(P.modelo==="tribeca"?"Largo midi con ruedo asimétrico y encaje.":P.modelo==="relish"?"Largo hasta el piso, al cuerpo y con mangas largas.":["svl","eclipse","emilia"].includes(P.modelo)?"Largo hasta el piso.":P.tipo==="bikini"?"Bikini: el talle se calcula con busto (top) y cadera (bombacha).":"Largo midi con ruedo asimétrico."):`Largo en ${t}: ${P.largo[t]} cm desde ${P.desde==="axila"?"el escote":"el hombro"}. `+(alPiso?"Llega al piso: está pensado para usar con tacos.":Math.abs(dif)<=2?"Te llega a la rodilla.":dif>0?`Queda ${dif} cm arriba de la rodilla.`:`Queda ${-dif} cm debajo de la rodilla.`);}
   document.querySelectorAll("#talles button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.t===t);b.classList.toggle("rec",b.dataset.t===TS[rec.i])});
 }
 /* miniatura del vestido en el panel */
@@ -890,7 +996,7 @@ function mini(){
 }
 
 /* ---------- controles ---------- */
-function pintarColores(){$("colores").innerHTML=P.colores.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===colorI}" aria-label="${c.n}" title="${c.n}"><i style="background:${c.muestra||c.tela}"></i></button>`).join("");$("nombre").textContent=P.nombre}
+function pintarColores(){$("colores").innerHTML=P.colores.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===colorI}" aria-label="${c.n}" title="${c.n}"><i style="background:${c.muestra||c.tela}"></i></button>`).join("");$("nombre").textContent=P.nombre;const ci=$("cintura");if(ci)ci.parentElement.parentElement.style.display=P.medidas&&!P.medidas.includes("cintura")?"none":""}
 pintarColores();
 if($("prendas"))$("prendas").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;P=PRENDAS[b.dataset.p];colorI=0;document.querySelectorAll("#prendas button").forEach(x=>x.setAttribute("aria-pressed",x===b));pintarColores();dibujar()});
 $("talles").innerHTML=TS.map(t=>`<button type="button" data-t="${t}" aria-pressed="false">${t}</button>`).join("");
@@ -898,6 +1004,22 @@ $("colores").addEventListener("click",e=>{const b=e.target.closest("[data-c]");i
 $("talles").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;talleVer=b.dataset.t===TS[recomendar(medidas,$("c-comodo").checked).i]?null:b.dataset.t;dibujar()});
 function aplicar(){const m=leer();if(!valido(m)){$("r1").textContent="Revisá las medidas: busto 60–140, cintura 45–130, cadera 70–150 y altura 140–195 cm.";$("r2").textContent="";return}medidas=m;talleVer=null;dibujar()}
 $("f").addEventListener("input",aplicar);
+/* flechitas para subir y bajar cada medida de a 1 cm; manteniendo apretado, sigue */
+const chev=d=>`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+document.querySelectorAll(".med input").forEach(inp=>{
+  const nom=inp.closest("div").parentElement.querySelector("label").textContent;
+  const box=document.createElement("div");box.className="flechas";
+  box.innerHTML=`<button type="button" data-d="1" aria-label="Subir ${nom}">${chev("M2.5 8L6 4.5 9.5 8")}</button><button type="button" data-d="-1" aria-label="Bajar ${nom}">${chev("M2.5 4L6 7.5 9.5 4")}</button>`;
+  inp.parentElement.appendChild(box);
+  let tm=null,iv=null;
+  const paso=d=>{const mn=+inp.min,mx=+inp.max,v=parseFloat(inp.value)||+inp.defaultValue;const n=Math.min(mx,Math.max(mn,Math.round(v+d)));if(n===v)return;inp.value=n;inp.dispatchEvent(new Event("input",{bubbles:true}))};
+  const parar=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null};
+  box.querySelectorAll("button").forEach(b=>{const d=+b.dataset.d;
+    b.addEventListener("pointerdown",e=>{e.preventDefault();paso(d);parar();tm=setTimeout(()=>{iv=setInterval(()=>paso(d),90)},400)});
+    ["pointerup","pointerleave","pointercancel"].forEach(x=>b.addEventListener(x,parar));
+    b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();paso(d)}});
+  });
+});
 $("f").addEventListener("submit",e=>{e.preventDefault();aplicar();$("svg").scrollIntoView({behavior:"smooth",block:"center"})});
 const VS=["frente","perfil","espalda"];
 function ponerVista(v){
@@ -913,6 +1035,5 @@ addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const i=VS.i
 medidas=leer();mini();dibujar();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
